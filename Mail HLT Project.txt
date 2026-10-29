@@ -1,0 +1,44 @@
+TEMPLATE
+
+Selected project:
+title of the topic
+Our idea:
+domain, goal, constraints or use cases
+Dataset:
+name, or an alternative (even synthetic)
+Models and tools:
+pretrained model, library, fine-tuning
+References:
+one or more starting papers
+Group members:
+names and emails
+
+
+OURS
+
+Selected project:
+12. Authorship Attribution and Stylometry
+
+Our idea:
+DOMAIN: English Literature. GOAL: Compare hand-crafted features vs. neural representations, generalization across
+genres and periods. LIMITATIONS English Language only, closed-set attribution (evaluating few prolific authors). USE CASES: Copyright protection. 
+
+Dataset:
+Standardized Project Gutenberg Corpus
+
+Models and tools: &&&&
+pretrained model, library, fine-tuning
+
+References:
+1. Tyo, Dhingra & Lipton (2022) - "On the State of the Art in Authorship Attribution and Authorship Verification"
+2. Wegmann et al. (2022, ACL) - "Same Author or Just Same Topic? Towards Content-Independent Style Representations"
+3. Fabien et al. (2020, ACM) - "BertAA: BERT fine-tuning for Authorship Attribution"
+4. G. Barlas, E. Stamatatos (2020) - "Cross-Domain Authorship Attribution Using Pre-trained Language Models"
+5. R. Rivera Soto, A. Wegmann, C. Aggazzotti (2026) - "STEB: Style Text Embedding Benchmark"
+
+Group members:
+Matthew Bernardi - m.bernardi18@studenti.unipi.it
+Abenezer Hassena - a.hassena@studenti.unipi.it
+Matteo Chiaramonte - m.chiaramonte@studenti.unipi.it
+Stefano Vitale - s.vitale11@studenti.unipi.it
+Alessio Iacullo - a.iacullo@studenti.unipi.it

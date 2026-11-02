@@ -13,7 +13,7 @@ Victorian Era Authorship Attribution Data Set.
 https://huggingface.co/datasets/NicholasSynovic/Victorian-Era-Authorship-Attribution
 
 Models and tools:
-BERTa, Stylometric feature based models, MLP, PyTorch
+BertAA, Stylometric feature based models, MLP, PyTorch, Scikit-learn
 
 References:
 1. Tyo, Dhingra & Lipton (2022) - "On the State of the Art in Authorship Attribution and Authorship Verification"

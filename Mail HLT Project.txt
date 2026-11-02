@@ -2,10 +2,10 @@ Selected project:
 12. Authorship Attribution and Stylometry
 
 Our idea:
-DOMAIN: English Literature.
+DOMAIN: Victorian Era English Literature.
 GOAL: Compare hand-crafted features vs. neural representations, generalization across
 genres and periods.
-LIMITATIONS English Language only, closed-set attribution (evaluating few prolific authors).
+CONSTRAINTS: English Language only, closed-set attribution (evaluating few prolific authors).
 USE CASES: Copyright protection. 
 
 Dataset:

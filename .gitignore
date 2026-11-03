@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+
+*.csv
+
+data/texts/
+# *.txt
+
+.DS_Store
+Thumbs.db

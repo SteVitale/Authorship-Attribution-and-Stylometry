@@ -1,0 +1,85 @@
+================================================================================
+AUTHORSHIP ATTRIBUTION & STYLOMETRY - EXPERIMENTAL PIPELINES SUMMARY
+================================================================================
+
+1. DATASETS (Evaluated across all 3 pipelines for a fair, unbiased comparison)
+--------------------------------------------------------------------------------
+* Project Gutenberg Corpus (Unfiltered / Raw): 
+  Our primary dataset with full vocabulary and intact punctuation. Used for 
+  standard in-domain benchmarks and to test generalization via:
+  - Cross-book attribution (train on books A & B, test on unseen book C by the 
+    same author to prevent plot/character name leakage).
+  - Cross-period / cross-genre attribution (e.g., Victorian vs. early 20th-century 
+    works, or fiction vs. essays).
+  - Reference: Tyo et al. (2022/2023, VALLA).
+
+* UCI Victorian Era Dataset (Top 10,000 most frequent words): 
+  Used specifically as an ablation benchmark to measure how restricting the 
+  vocabulary to the top 10,000 words alters word boundaries and degrades 
+  classic stylometric features (especially character n-grams) compared to raw 
+  Gutenberg texts.
+
+
+2. THE 3 EXPERIMENTAL PIPELINES
+--------------------------------------------------------------------------------
+
+PIPELINE 1: Classic Stylometry (Hand-crafted features)
+* Text Representation: Manual feature extraction (via scikit-learn TfidfVectorizer) 
+  across 3 feature sets:
+  1. Function Words (topic-independent grammatical words: articles, prepositions, 
+     pronouns, conjunctions).
+  2. Character n-grams (3- to 5-character sequences).
+  3. Surface Stylometric Features (average word/sentence length, Type-Token 
+     Ratio, punctuation counts).
+* Classification Models: Multiclass One-vs-Rest Linear SVM (LinearSVC) and 
+  Logistic Regression (plus a shallow MLP baseline).
+* Verified Paper References:
+  - Stamatatos (2009): Foundational survey defining function words, character 
+    n-grams, and surface stylometric features.
+  - Stamatatos (2017) & Altakrori et al. (2021): Use Linear SVM on character/word 
+    n-grams and stylometric features.
+  - Fabien et al. (2020, BertAA): Uses Logistic Regression on stylometric 
+    features and character n-grams as its classic baseline.
+
+PIPELINE 2: Frozen Neural Embeddings (Pre-trained Encoder + Classifier on top)
+* Text Representation: We import pre-trained Transformer models and freeze their 
+  internal weights: roberta-base / bert-base-cased (via Sentence-Transformers) 
+  and AnnaWegmann/Style-Embedding. Each text chunk is converted into a fixed 
+  768-dimensional numerical vector (embedding).
+* Classification Models: Trained on top of the frozen 768-d vectors:
+  1. Linear Probe (LinearSVC / Logistic Regression) for a direct 1-to-1 
+     comparison with Pipeline 1.
+  2. Non-linear Probe (a lightweight PyTorch MLP with 1 hidden layer and ReLU/Dropout).
+* Verified Paper References:
+  - Wegmann et al. (2022): Uses Siamese roberta-base and bert-base-cased models 
+    (Sentence-Transformers) to learn content-independent style representations.
+  - Rivera Soto et al. (2026, STEB): Benchmark evaluating frozen style embeddings 
+    across authorship and stylistic tasks.
+
+PIPELINE 3: Fine-Tuned Encoders (End-to-End BERT Fine-Tuning)
+* Text Representation & Model: We import bert-base-cased (processing chunks up 
+  to 512 tokens) with a linear classification head on top 
+  (AutoModelForSequenceClassification) and unfreeze all internal BERT weights. 
+  We fine-tune the entire network end-to-end on GPU for 3-4 epochs (and test its 
+  ensemble combination with Pipeline 1's Logistic Regression).
+* Verified Paper References:
+  - Fabien et al. (2020, BertAA): Fine-tunes bert-base-cased on 512-token chunks 
+    and combines it with a stylometric Logistic Regression ensemble.
+  - Barlas & Stamatatos (2020): Evaluates pre-trained language models (including 
+    BERT) for cross-domain authorship attribution.
+  - Tyo et al. (2022/2023, VALLA): Benchmarks fine-tuned BERT against n-gram 
+    baselines on Gutenberg Books and classic AA corpora.
+
+
+3. COMMON EVALUATION PROTOCOL & STATISTICAL SIGNIFICANCE
+--------------------------------------------------------------------------------
+* Closed-Set Setup: Evaluated on subsets of N = 10 and N = 20 prolific authors, 
+  using an 80% train / 10% validation / 10% test stratified split for in-domain 
+  experiments (following the scaling setup of Fabien et al., 2020).
+* Performance Metrics: Accuracy and Macro-averaged F1-score (standard in Tyo et 
+  al., 2022 and Fabien et al., 2020).
+* Statistical Significance (p-value): To prove that performance gains between 
+  pipelines (and across raw vs. 10k-word filtered data) are not due to random 
+  chance or split variance, we run experiments across multiple random seeds/folds 
+  and compute p-values (alpha = 0.05) using McNemar's test / paired bootstrap 
+  on test predictions and paired Student's t-tests across runs.

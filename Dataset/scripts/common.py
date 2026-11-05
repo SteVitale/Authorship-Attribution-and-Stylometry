@@ -163,3 +163,25 @@ def add_genre_labels(df):
     result = df.copy()
     result["genres"] = result["subjects_list"].apply(classify_document)
     return result
+
+# per ora è super fixed negli autori risultati
+def assign_author_era(df):
+    """Assegna un'era letteraria basata sull'anno di nascita estratto dai metadati."""
+    df = df.copy()
+    
+    # Converte la colonna nativa di Gutenberg in numeri (gli errori/NaN vengono gestiti in automatico da "coerce")
+    df['birth_year'] = pd.to_numeric(df['authoryearofbirth'], errors="coerce")
+    
+    # Stimiamo l'anno di massima attività (40 anni dopo la nascita)
+    df['active_year'] = df['birth_year'] + 40
+    
+    bins = [1750, 1830, 1880, 1930, 2000]
+    labels = [
+        "Romantic (1750-1830)", 
+        "Early Victorian (1830-1880)", 
+        "Late Victorian/Edwardian (1880-1930)", 
+        "Modernist (1930+)"
+    ]
+    
+    df['era'] = pd.cut(df['active_year'], bins=bins, labels=labels)
+    return df

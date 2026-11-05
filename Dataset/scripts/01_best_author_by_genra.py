@@ -16,12 +16,13 @@ from common import (
     add_genre_labels,
     load_metadata,
     preprocess_metadata,
+    assign_author_era,
 )
 
 OUTPUT_DIR = Path("../data")
 PLOTS_DIR = Path("../plots")
-MIN_DOCS_PER_GENRE = 3
-MIN_GENRES = 3
+MIN_DOCS_PER_GENRE = 2
+MIN_GENRES = 2
 
 
 def build_single_genre_table(df):
@@ -106,10 +107,18 @@ def main():
 
     raw = load_metadata()
     df = add_genre_labels(preprocess_metadata(raw))
+    
+    # 1. Assegna l'era a tutto il dataset ripulito
+    df = assign_author_era(df)
+    
     single, genre_table = build_single_genre_table(df)
     candidates = select_candidate_authors(
         genre_table, args.min_docs, args.min_genres
     )
+
+    # 2. Mappa l'era sui candidati selezionati
+    era_map = df.drop_duplicates('author').set_index('author')['era']
+    candidates['era'] = era_map
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUTPUT_DIR / "metadata_preprocessed.csv", index=False)
@@ -119,7 +128,8 @@ def main():
     print("-" * 50)
     print(f"Criteria: >= {args.min_docs} documents in >= {args.min_genres} genres")
     print("Candidate authors:", len(candidates))
-    print(candidates.to_string())
+    # Stampa direttamente il DataFrame completo con generi, totale ed era
+    print(candidates.to_string()) 
     print("\nSaved:")
     print("-", OUTPUT_DIR / "metadata_preprocessed.csv")
     print("-", OUTPUT_DIR / "authors_candidates.csv")

@@ -7,7 +7,6 @@ venv/
 env/
 .pytest_cache/
 
-*.csv
 
 data/texts/
 # *.txt

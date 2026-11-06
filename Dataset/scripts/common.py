@@ -159,10 +159,59 @@ def preprocess_metadata(raw_df, verbose=True):
     return df
 
 
+import re
+
+SUFFIX_RULES = [
+    ("letters", re.compile(r"\b(correspondence|letters|diaries|memoirs|personal narratives|autobiograph\w*)\b", re.I)),
+    ("nonfiction", re.compile(r"\b(history and criticism|criticism and interpretation|essays|lectures|addresses|speeches|sermons|biograph\w*|history|description and travel|voyages and travels|social life and customs|philosophy|ethics)\b", re.I)),
+    ("drama", re.compile(r"\b(drama|plays|tragedies|comedies|operas|masques|dialogs|dialogues|monologues)\b", re.I)),
+    ("poetry", re.compile(r"\b(poetry|poems|ballads|sonnets|verse|odes|epics|hymns|elegies|rhymes)\b", re.I)),
+    ("fiction", re.compile(r"\b(fiction|stories|tales|novels|novellas|fables|folklore|legends|romances|bildungsromans|picaresque)\b", re.I)),
+]
+
+FULL_RULES = [
+    ("letters", re.compile(r"\b(correspondence|letters|diaries|memoirs|personal narratives|autobiograph\w*)\b", re.I)),
+    ("drama", re.compile(r"\b(drama|plays|tragedies|comedies|operas|masques|dialogs|dialogues|monologues)\b", re.I)),
+    ("poetry", re.compile(r"\b(poetry|poems|ballads|sonnets|verse|odes|epics|hymns|elegies|rhymes)\b", re.I)),
+    ("fiction", re.compile(r"\b(fiction|stories|tales|novels|novellas|fables|folklore|legends|romances|bildungsromans|picaresque)\b", re.I)),
+    ("nonfiction", re.compile(r"\b(essays|lectures|addresses|speeches|sermons|criticism|treatises|pamphlets|aphorisms|maxims|philosophy|ethics|history|biograph\w*|description and travel|voyages and travels|social life and customs|civilization|politics and government|antiquities|science|natural history|evolution|psychology|social problems|education|economics)\b", re.I)),
+]
+
+EXCLUDE_RE = re.compile(r"\b(dictionaries|encyclopedias|catalogs|periodicals|bibliography|indexes|directories|gazetteers|almanacs)\b", re.I)
+
+def classify_single_subject(subj_str):
+    """Restituisce il macro-genere di un singolo subject LCSH (o None)."""
+    s = str(subj_str).strip()
+    if not s or EXCLUDE_RE.search(s):
+        return None
+    
+    # 1. Controlla prima il suffisso finale dopo '--' (la vera forma del testo in LCSH)
+    last_part = s.split("--")[-1].strip()
+    for genre, pattern in SUFFIX_RULES:
+        if pattern.search(last_part):
+            return genre
+            
+    # 2. Se il suffisso non è indicativo, controlla l'intera stringa
+    for genre, pattern in FULL_RULES:
+        if pattern.search(s):
+            return genre
+            
+    return None
+
 def add_genre_labels(df):
-    result = df.copy()
-    result["genres"] = result["subjects_list"].apply(classify_document)
-    return result
+    """Assegna la lista di macro-generi unici a ciascun documento."""
+    df = df.copy()
+    genres_col = []
+    for subj_list in df["subjects_list"]:
+        matched = set()
+        if isinstance(subj_list, (list, set, tuple)):
+            for s in subj_list:
+                g = classify_single_subject(s)
+                if g:
+                    matched.add(g)
+        genres_col.append(sorted(matched))
+    df["genres"] = genres_col
+    return df
 
 # per ora è super fixed negli autori risultati
 def assign_author_era(df):

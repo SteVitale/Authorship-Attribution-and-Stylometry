@@ -22,7 +22,7 @@ from common import (
 OUTPUT_DIR = Path("../data")
 
 # IMPOSTA QUI L'INSIEME DEI GENERI DA CONSIDERARE
-TARGET_GENRES = ["fiction", "nonfiction", "drama"]
+TARGET_GENRES = ["fiction", "drama", "nonfiction"]
 
 ACTIVE_YEAR_OFFSET = 40
 ERA_BINS = [-np.inf, 1500, 1660, 1750, 1830, 1880, 1930, np.inf]
@@ -131,11 +131,11 @@ def print_report(ranked, qualified, genres, min_docs, min_genres, top_n):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--min-docs", type=int, default=3,
+    parser.add_argument("--min-docs", type=int, default=2,
                         help="Minimum documents required per genre.")
-    parser.add_argument("--min-genres", type=int, default=2,
+    parser.add_argument("--min-genres", type=int, default=3,
                         help="Minimum number of genres an author must satisfy.")
-    parser.add_argument("--top-n", type=int, default=10,
+    parser.add_argument("--top-n", type=int, default=12,
                         help="Max authors kept per era.")
     args = parser.parse_args()
 

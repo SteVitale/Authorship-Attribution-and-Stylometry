@@ -18,7 +18,7 @@ from common import GENRE_COLUMNS, normalize_title, parse_metadata
 
 OUTPUT_DIR = Path("../data")
 METADATA_FILE = OUTPUT_DIR / "metadata_preprocessed.csv"
-CANDIDATES_FILE = OUTPUT_DIR / "authors_candidates.csv"
+CANDIDATES_FILE = OUTPUT_DIR / "authors_best_by_era_macrogenres.csv"
 
 
 def load_candidate_data():
@@ -87,6 +87,52 @@ def print_author_documents(documents, author=None):
                 f"Gutenberg: https://www.gutenberg.org/ebooks/{clean_id}\n"
             )
 
+def export_documents_csv(documents, output_path):
+    """Export matching documents to a CSV file."""
+
+    if documents.empty:
+        print("No matching documents to export.")
+        return
+
+    export_df = documents.copy()
+
+    # Convert the genre list into a string
+    export_df["genre"] = export_df["genres"].apply(
+        lambda x: x[0] if isinstance(x, list) and len(x) > 0 else str(x)
+    )
+
+    # Clean Gutenberg IDs
+    export_df["id"] = (
+        export_df["id"].astype(str).str.replace("PG", "", regex=False)
+    )
+
+    # Build Gutenberg URLs
+    export_df["gutenberg_url"] = (
+        "https://www.gutenberg.org/ebooks/" + export_df["id"]
+    )
+
+    # Convert subjects list into a readable string
+    export_df["subjects"] = export_df["subjects_list"].apply(
+        lambda x: "; ".join(map(str, x)) if isinstance(x, list) else str(x)
+    )
+
+    # Select and order relevant columns
+    columns = [
+        "id",
+        "title",
+        "author",
+        "genre",
+        "downloads",
+        "subjects",
+        "gutenberg_url",
+    ]
+
+    export_df = export_df[columns]
+
+    export_df.to_csv(output_path, index=False, encoding="utf-8-sig")
+
+    print(f"\nExported {len(export_df)} documents to: {output_path}")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -100,6 +146,12 @@ def main():
     parser.add_argument("--title", help="Filter by title (substring by default).")
     parser.add_argument("--exact-title", action="store_true",
                         help="Match the normalized title exactly.")
+    parser.add_argument(
+        "--export-csv",
+        nargs="?",
+        const="../data/documents_export.csv",
+        help="Export matching documents to CSV."
+    )
     args = parser.parse_args()
 
     df, candidates = load_candidate_data()
@@ -110,7 +162,10 @@ def main():
         return
 
     if args.all:
-        print_author_documents(docs)
+        if args.export_csv:
+            export_documents_csv(docs, args.export_csv)
+        else:
+            print_author_documents(docs)
         return
 
     if args.author:
@@ -135,7 +190,10 @@ def main():
                 re.escape(args.title), case=False, na=False
             )]
 
-    print_author_documents(docs)
+    if args.export_csv:
+        export_documents_csv(docs, args.export_csv)
+    else:
+        print_author_documents(docs)
 
 
 if __name__ == "__main__":

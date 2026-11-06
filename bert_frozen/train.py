@@ -14,9 +14,9 @@ import torch
 
 from common.config import Config
 from common.utils import get_device, set_seed
-from dataset.labels import AuthorLabels
-from dataset.loading import read_documents, select_chunks
-from dataset.splits import make_experiments
+from preprocessing.labels import AuthorLabels
+from preprocessing.loading import read_documents, select_chunks
+from preprocessing.splits import make_experiments
 from training.ensemble import predict_ensemble, train_ensemble
 from training.extract import build_embeddings, load_embeddings
 from training.metrics import aggregate_by_doc, evaluate_predictions, full_report

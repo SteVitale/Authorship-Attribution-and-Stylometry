@@ -3,7 +3,7 @@ import torch
 
 from common.config import Config
 from common.utils import set_seed
-from dataset.loading import make_loader
+from preprocessing.loading import make_loader
 from models.classifier import MLPClassifier
 from training.trainer import Trainer
 

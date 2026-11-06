@@ -2,7 +2,7 @@
 import numpy as np
 
 from common.config import Config
-from dataset.loading import select_chunks
+from preprocessing.loading import select_chunks
 from training.fit import train_model
 from training.metrics import evaluate_predictions
 

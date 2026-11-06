@@ -8,7 +8,7 @@ import os
 import torch
 
 from common.config import Config
-from dataset.chunking import chunk_ids
+from preprocessing.chunking import chunk_ids
 from models.encoder import FrozenBertEncoder
 
 

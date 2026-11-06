@@ -158,6 +158,20 @@ def main():
     ranked.to_csv(out)
     print("\nSaved:", out)
 
+    # Esporta la lista esatta dei singoli documenti validi per gli autori nella top-N
+    single_docs = df[df["genres"].str.len().eq(1)].copy()
+    single_docs["genre"] = single_docs["genres"].str[0]
+    
+    selected_authors = ranked.index.unique()
+    docs_to_download = single_docs[
+        single_docs["author"].isin(selected_authors) & 
+        single_docs["genre"].isin(TARGET_GENRES)
+    ][["id", "author", "title", "genre", "era", "birth_year"]].copy()
+    
+    docs_out = OUTPUT_DIR / "selected_documents_to_download.csv"
+    docs_to_download.to_csv(docs_out, index=False)
+    print(f"Saved {len(docs_to_download)} exact document records to: {docs_out}")
+
 
 if __name__ == "__main__":
     main()

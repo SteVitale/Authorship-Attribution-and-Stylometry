@@ -8,8 +8,8 @@ env/
 .pytest_cache/
 
 
-data/texts/
-# *.txt
+
+*.txt
 
 .DS_Store
 Thumbs.db

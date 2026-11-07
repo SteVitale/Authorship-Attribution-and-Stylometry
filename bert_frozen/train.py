@@ -43,10 +43,21 @@ def run_experiment(cfg, name, train_docs, test_docs, folds, docs,
     save_json({"train": ids.iloc[train_docs].tolist(),
                "test": ids.iloc[test_docs].tolist()}, os.path.join(out_dir, "splits.json"))
 
+    # 1. Hyperparameter search (skip if best_params.json already exists)
+    best_path = os.path.join(out_dir, "best_params.json")
+    if os.path.exists(best_path):
+        with open(best_path) as f:
+            best = json.load(f)
+        print(f"\nLoaded existing best CV configuration from {best_path}: {best}")
+    else:
+        best, _ = run_search(cfg, embeddings, info, folds, device, out_dir)
+        print(f"\nBest CV configuration (with optimal epochs): {best}")
+        save_json(best, best_path)
+
     # 1. Hyperparameter search with cross-validation (train documents only)
-    best, _ = run_search(cfg, embeddings, info, folds, device, out_dir)
-    print(f"\nBest CV configuration (with optimal epochs): {best}")
-    save_json(best, os.path.join(out_dir, "best_params.json"))
+    #best, _ = run_search(cfg, embeddings, info, folds, device, out_dir)
+    #print(f"\nBest CV configuration (with optimal epochs): {best}")
+    #save_json(best, os.path.join(out_dir, "best_params.json"))
 
     # 2. Golden rule: the test set is touched only if explicitly requested
     if not cfg.run_test:

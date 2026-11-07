@@ -19,8 +19,8 @@ class Config:
     # --- Splits & validation strategy ---
     split_mode: str = "cross_genre"    # "random" or "cross_genre"
     test_genre: Optional[str] = None   # None = all genres one by one, or e.g. "drama"
-    cv_mode: str = "logo"              # "logo" (leave-one-genre-out) or "stratified" (k-fold)
-    n_folds: int = 5                   # used when split_mode="random" or cv_mode="stratified"
+    cv_mode: str = "stratified"              # "logo" (leave-one-genre-out) or "stratified" (k-fold)
+    n_folds: int = 4                   # used when split_mode="random" or cv_mode="stratified"
     test_size: float = 0.2             # used only in "random" split_mode
     run_test: bool = False             # GOLDEN RULE: False while tuning, True only for the final evaluation
 

@@ -1,51 +1,66 @@
 """All settings of the pipeline in one place."""
 from dataclasses import dataclass, field
+from typing import Optional
 
 
 @dataclass
 class Config:
-    # --- Data: ONE ROW PER DOCUMENT (chunking is done by the pipeline) ---
-    data_path: str = "../data/processed/documents.csv"
-    text_col: str = "text"             # full text of the document
-    label_col: str = "author"          # author name
-    doc_col: str = "doc_id"            # unique id of the document
-    genre_col: str = "genre"           # genre of the document (cross_genre mode)
+    # --- Data ---
+    data_dir: str = "../data/texts_late_victorian"  # <data_dir>/<author>/<genre>_<id>.txt
+    text_col: str = "text"
+    label_col: str = "author"
+    doc_col: str = "doc_id"
+    genre_col: str = "genre"
 
-    # --- Splits (always done on documents, before chunking) ---
-    split_mode: str = "random"         # "random" or "cross_genre"
-    test_size: float = 0.2             # random mode: hold-out test documents
-    n_folds: int = 5                   # random mode: k-fold cross-validation
-    test_genre: str = None             # cross_genre mode: genre kept as test
-                                       # (None = leave each genre out, one run each)
+    # --- Cleaning ---
+    clean_text: bool = True            # remove the Project Gutenberg header/footer
+    remove_author_name: bool = True    # remove the author's name from his/her own documents
+
+    # --- Splits & validation strategy ---
+    split_mode: str = "cross_genre"    # "random" or "cross_genre"
+    test_genre: Optional[str] = None   # None = all genres one by one, or e.g. "drama"
+    cv_mode: str = "logo"              # "logo" (leave-one-genre-out) or "stratified" (k-fold)
+    n_folds: int = 5                   # used when split_mode="random" or cv_mode="stratified"
+    test_size: float = 0.2             # used only in "random" split_mode
+    run_test: bool = False             # GOLDEN RULE: False while tuning, True only for the final evaluation
 
     # --- Frozen encoder (fixed, not tuned) ---
-    model_name: str = "bert-base-cased"  # cased: capitalization is part of style
-    max_length: int = 512                # BERT limit, chunk_size <= max_length - 2
-    pooling: str = "mean"                # "mean" or "cls"
-    embed_batch_size: int = 32
-    chunk_overlap: int = 0               # overlapping tokens between chunks
+    model_name: str = "bert-base-cased"
+    max_length: int = 512
+    pooling: str = "mean"              # "mean" or "cls"
+    layers: tuple = (6, 7, 8, 9)       # hidden layers averaged (0 = embeddings, 12 = last). Try (12,) to compare
+    embed_batch_size: int = 16         # lower if you run out of GPU memory
+    chunk_overlap: int = 0
 
-    # --- Fixed training settings ---
-    batch_size: int = 64
-    use_class_weights: bool = False      # set True if authors are imbalanced
+    # --- Features ---
+    center_by_genre: bool = True       # subtract the mean embedding of each genre (no labels used)
+
+    # --- Training & early stopping ---
+    batch_size: int = 128
+    max_epochs: int = 100              # ceiling: early stopping stops much earlier
+    use_sample_weights: bool = True    # every author has equal weight, and inside an author every genre too
+    early_stopping_patience: int = 6
     seed: int = 42
 
-    # --- Hyperparameter search ---
-    # Each trial = one random combination of these values.
+    # --- Coarse-to-fine hyperparameter search ---
     search_space: dict = field(default_factory=lambda: {
-        "chunk_size": [128, 256, 510],   # in BERT tokens
+        "chunk_size": [128, 256, 510],
         "hidden_dim": [128, 256, 512],
         "n_hidden_layers": [1, 2],
         "dropout": [0.1, 0.3, 0.5],
         "lr": [1e-4, 3e-4, 1e-3],
         "weight_decay": [0.0, 1e-4, 1e-2],
-        "epochs": [20, 40, 60],
     })
-    n_trials: int = 30                   # None = full grid search
+    n_trials: int = 20                 # Stage 1: random trials
+    enable_fine_search: bool = True    # Stage 2: grid around the best coarse trials
+    top_k_fine: int = 3
+    max_fine_trials: int = 30          # cap on the size of Stage 2
+    selection_metric: str = "val_loss" # "val_loss" (stable, lower is better) or "doc_macro_f1" (noisy)
 
-    # --- Final model ---
-    n_ensemble: int = 5                  # MLPs with different seeds, averaged
+    # --- Final model & reporting ---
+    n_ensemble: int = 5
+    n_bootstrap: int = 1000            # bootstrap resamples for the test confidence intervals
 
     # --- Output folders ---
-    cache_dir: str = "cache"             # saved embeddings
-    output_dir: str = "outputs"          # results
+    cache_dir: str = "cache"
+    output_dir: str = "outputs"

@@ -5,10 +5,8 @@ from common.config import Config
 from training.fit import train_model
 
 
-def train_ensemble(params: dict, cfg: Config, x, y,
-                   num_classes: int, device) -> list:
-    return [train_model(params, cfg, x, y, num_classes, device,
-                        seed=cfg.seed + i)
+def train_ensemble(params: dict, cfg: Config, x, y, g, info, device) -> list:
+    return [train_model(params, cfg, x, y, g, info, device, seed=cfg.seed + i)
             for i in range(cfg.n_ensemble)]
 
 

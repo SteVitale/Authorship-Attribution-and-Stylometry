@@ -1,90 +1,122 @@
-"""Entry point of the whole experiment.
-
-1. Split documents into train / test (random, or leave-one-genre-out)
-2. K-fold cross-validation on the train documents + hyperparameter search
-3. Retrain the best configuration on all train documents (ensemble)
-4. Final evaluation on the test documents (used only once)
-
-Run:  python train.py
-"""
+"""Entry point of the whole experiment."""
 import json
+import argparse
 import os
 
+import pandas as pd
 import torch
 
 from common.config import Config
 from common.utils import get_device, set_seed
 from preprocessing.labels import AuthorLabels
-from preprocessing.loading import read_documents, select_chunks
+from preprocessing.loading import DocInfo, center_by_genre, read_documents, select_chunks
 from preprocessing.splits import make_experiments
 from training.ensemble import predict_ensemble, train_ensemble
-from training.extract import build_embeddings, load_embeddings
-from training.metrics import aggregate_by_doc, evaluate_predictions, full_report
+from training.extract import build_embeddings, corpus_fingerprint, load_embeddings
+from training.metrics import (aggregate_by_doc, bootstrap_ci, confusion,
+                              evaluate_predictions, full_report)
 from training.search import run_search
 
 
+def save_json(obj, path):
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2, default=lambda o: o.item())  # numpy scalars -> python
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Frozen BERT + MLP Authorship Attribution")
+    parser.add_argument(
+        "--generate-cache",
+        action="store_true",
+        help="Only extract and cache BERT embeddings, then exit without training.",
+    )
+    return parser.parse_args()
+
 def run_experiment(cfg, name, train_docs, test_docs, folds, docs,
-                   embeddings, doc_labels, labels, device):
-    """Search -> retrain -> test, for one train/test split."""
-    print(f"\n===== Experiment: {name} =====")
+                   embeddings, info, labels, device):
+    """Search -> (optional) retrain & test, for one train/test split."""
+    print(f"\n================ Experiment: {name} ================")
     out_dir = os.path.join(cfg.output_dir, name)
     os.makedirs(out_dir, exist_ok=True)
 
     ids = docs[cfg.doc_col].astype(str)
-    with open(os.path.join(out_dir, "splits.json"), "w") as f:
-        json.dump({"train": ids.iloc[train_docs].tolist(),
-                   "test": ids.iloc[test_docs].tolist()}, f, indent=2)
+    save_json({"train": ids.iloc[train_docs].tolist(),
+               "test": ids.iloc[test_docs].tolist()}, os.path.join(out_dir, "splits.json"))
 
-    # Search with cross-validation (train documents only)
-    best, _ = run_search(cfg, embeddings, doc_labels, folds,
-                         labels.num_classes, device, out_dir)
-    print(f"Best configuration: {best}")
+    # 1. Hyperparameter search with cross-validation (train documents only)
+    best, _ = run_search(cfg, embeddings, info, folds, device, out_dir)
+    print(f"\nBest CV configuration (with optimal epochs): {best}")
+    save_json(best, os.path.join(out_dir, "best_params.json"))
 
-    # Retrain the winner on all train documents
+    # 2. Golden rule: the test set is touched only if explicitly requested
+    if not cfg.run_test:
+        print("[GOLDEN RULE] cfg.run_test is False: skipping final training and test evaluation.")
+        return
+
+    # 3. Retrain an ensemble on ALL train documents
     x, chunk_doc = embeddings[best["chunk_size"]]
-    x_tr, y_tr, _ = select_chunks(x, chunk_doc, doc_labels, train_docs)
-    models = train_ensemble(best, cfg, x_tr, y_tr, labels.num_classes, device)
+    x_tr, y_tr, g_tr, _ = select_chunks(x, chunk_doc, info, train_docs)
+    models = train_ensemble(best, cfg, x_tr, y_tr, g_tr, info, device)
 
-    # Final test (test documents, used once)
-    x_te, _, d_te = select_chunks(x, chunk_doc, doc_labels, test_docs)
+    # 4. Single evaluation on the held-out test set
+    x_te, _, _, d_te = select_chunks(x, chunk_doc, info, test_docs)
     probs = predict_ensemble(models, x_te)
-    metrics = evaluate_predictions(probs, d_te, doc_labels)
-    print("TEST |", {k: round(v, 4) for k, v in metrics.items()})
+    metrics = evaluate_predictions(probs, d_te, info.labels)
+    print("FINAL TEST |", {k: round(v, 4) for k, v in metrics.items()})
 
-    # Save results
-    doc_true, doc_pred = aggregate_by_doc(probs, d_te, doc_labels)
+    doc_true, doc_pred = aggregate_by_doc(probs, d_te, info.labels)
     result = {"best_params": best, "test": metrics,
-              "per_author": full_report(doc_true, doc_pred, labels.names)}
-    with open(os.path.join(out_dir, "test_metrics.json"), "w") as f:
-        json.dump(result, f, indent=2)
-    torch.save([m.model.state_dict() for m in models],
-               os.path.join(out_dir, "ensemble.pt"))
+              "test_ci": bootstrap_ci(doc_true, doc_pred, cfg.n_bootstrap),
+              "per_author": full_report(doc_true, doc_pred, labels.names),
+              "confusion_matrix": {"authors": labels.names,
+                                   "rows_true_cols_pred": confusion(doc_true, doc_pred,
+                                                                    labels.num_classes)}}
+    save_json(result, os.path.join(out_dir, "test_metrics.json"))
+    torch.save([m.model.state_dict() for m in models], os.path.join(out_dir, "ensemble.pt"))
 
 
 def main():
+    args = parse_args()
     cfg = Config()
     set_seed(cfg.seed)
     device = get_device()
+    print(f"Device: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""))
     os.makedirs(cfg.output_dir, exist_ok=True)
 
-    # Documents and author ids
-    docs = read_documents(cfg.data_path)
+    docs = read_documents(cfg)
     labels = AuthorLabels(docs[cfg.label_col])
     labels.save(os.path.join(cfg.output_dir, "labels.json"))
-    doc_labels = torch.tensor(labels.encode(docs[cfg.label_col]))
-    print(f"{len(docs)} documents, {labels.num_classes} authors")
 
-    # Splits on documents (before chunking)
-    experiments = make_experiments(cfg, docs, doc_labels)
+    genre_ids = {g: i for i, g in enumerate(sorted(docs[cfg.genre_col].unique()))}
+    info = DocInfo(
+        labels=torch.tensor(labels.encode(docs[cfg.label_col])),
+        genres=torch.tensor([genre_ids[g] for g in docs[cfg.genre_col]]),
+        num_classes=labels.num_classes,
+        n_genres=len(genre_ids),
+    )
+    print(f"{len(docs)} documents, {labels.num_classes} authors, genres: {list(genre_ids)}")
+    print("\nDocuments per author x genre:")
+    print(pd.crosstab(docs[cfg.label_col], docs[cfg.genre_col]))
 
-    # Frozen BERT embeddings, one cache per chunk size (shared by all experiments)
-    build_embeddings(cfg, docs, device)
-    embeddings = {cs: load_embeddings(cfg, cs)
-                  for cs in cfg.search_space["chunk_size"]}
+    experiments = make_experiments(cfg, docs, info.labels)
+
+    fp = corpus_fingerprint(cfg, docs)
+    build_embeddings(cfg, docs, device, fp)
+
+    if args.generate_cache:
+        print("\n[--generate-cache] Embeddings successfully generated and cached. Exiting.")
+        return
+
+    embeddings = {}
+    for cs in cfg.search_space["chunk_size"]:
+        x, chunk_doc = load_embeddings(cfg, cs, fp)
+        if cfg.center_by_genre:
+            x = center_by_genre(x, chunk_doc, info.genres)
+        embeddings[cs] = (x, chunk_doc)
 
     for name, train_docs, test_docs, folds in experiments:
         run_experiment(cfg, name, train_docs, test_docs, folds, docs,
-                       embeddings, doc_labels, labels, device)
+                       embeddings, info, labels, device)
 
 
 if __name__ == "__main__":

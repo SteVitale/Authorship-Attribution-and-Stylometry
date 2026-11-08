@@ -5,6 +5,7 @@ __pycache__/
 venv/
 .venv/
 env/
+*.pt
 .pytest_cache/
 *.txt
 .DS_Store

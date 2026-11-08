@@ -234,3 +234,48 @@ def assign_author_era(df):
     
     df['era'] = pd.cut(df['active_year'], bins=bins, labels=labels)
     return df
+
+
+import re, unicodedata
+from difflib import SequenceMatcher
+
+def work_key(title):
+    t = str(title).split("\n")[0].lower()
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    t = t.split("\u2014")[0]                 # "Title — Complete"
+    t = t.split(":")[0]                      # drop subtitle
+    t = re.sub(r"\b(complete|volumes?|vol|parts?)\b.*$", "", t)
+    t = re.sub(r"[^a-z0-9]+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+def add_work_id(df, thr=0.9):
+    df = df.copy()
+    df["work_key"] = df["title"].apply(work_key)
+    reps, ids = {}, []
+    for author, key in zip(df["author"], df["work_key"]):
+        r = reps.setdefault(author, [])
+        for k in r:
+            if SequenceMatcher(None, key, k).ratio() >= thr:
+                key = k
+                break
+        else:
+            r.append(key)
+        ids.append(f"{author}|{key}")
+    df["work_id"] = ids
+    return df
+
+def one_per_work(df):
+    """One document per work: the 'Complete' edition if present, else the most downloaded."""
+    df = df.copy()
+    df["is_complete"] = df["title"].str.contains("complete", case=False)
+    df = df.sort_values(["is_complete", "downloads"], ascending=False)
+    return df.drop_duplicates("work_id").drop(columns="is_complete")
+
+def split_namesakes(df):
+    """Authors with several different birth years become different authors: 'Name (year)'."""
+    df = df.copy()
+    df["authoryearofbirth"] = pd.to_numeric(df["authoryearofbirth"], errors="coerce")
+    n_years = df.groupby("author")["authoryearofbirth"].transform("nunique")
+    year = df["authoryearofbirth"].map(lambda y: "?" if pd.isna(y) else str(int(y)))
+    df.loc[n_years > 1, "author"] = df["author"] + " (" + year + ")"
+    return df

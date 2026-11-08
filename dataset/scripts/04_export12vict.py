@@ -91,5 +91,6 @@ def main():
     print(f"\nLista salvata in: {OUTPUT_CSV}")
 
 
+
 if __name__ == "__main__":
     main()

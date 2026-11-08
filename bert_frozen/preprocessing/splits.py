@@ -1,44 +1,6 @@
-"""Document-level splits: random hold-out + k-fold, or cross-genre."""
+"""Document-level splits for the Lab (Early Victorian VL) and Exam (Late Victorian TS) protocol."""
 import numpy as np
-from sklearn.model_selection import StratifiedKFold, train_test_split
-
-
-def split_train_test(doc_labels: np.ndarray, test_size: float, seed: int):
-    """Hold-out split on documents, stratified by author."""
-    idx = np.arange(len(doc_labels))
-    return train_test_split(idx, test_size=test_size,
-                            stratify=doc_labels, random_state=seed)
-
-
-def make_folds(train_idx: np.ndarray, doc_labels: np.ndarray,
-               n_folds: int, seed: int) -> list:
-    """K folds on the training documents, stratified by author."""
-    labels = doc_labels[train_idx]
-    counts = np.bincount(labels)
-    if counts[counts > 0].min() < n_folds:
-        raise ValueError(f"Every author needs at least {n_folds} training "
-                         f"documents for {n_folds}-fold cross-validation.")
-    skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=seed)
-    return [(train_idx[tr], train_idx[va])
-            for tr, va in skf.split(train_idx, labels)]
-
-
-def split_cross_genre(genres, test_genre):
-    """Test = all documents of test_genre. Train = all other genres."""
-    genres = np.asarray(genres)
-    if test_genre not in genres:
-        raise ValueError(f"Genre '{test_genre}' not found in the data.")
-    return np.where(genres != test_genre)[0], np.where(genres == test_genre)[0]
-
-
-def make_genre_folds(train_idx: np.ndarray, genres) -> list:
-    """Leave-one-genre-out folds on the train documents."""
-    train_genres = np.asarray(genres)[train_idx]
-    names = np.unique(train_genres)
-    if len(names) < 2:
-        raise ValueError("Cross-genre CV needs at least 2 training genres.")
-    return [(train_idx[train_genres != g], train_idx[train_genres == g])
-            for g in names]
+from sklearn.model_selection import train_test_split
 
 
 def _warn_unseen(train_idx, eval_idx, doc_labels, name):
@@ -48,38 +10,73 @@ def _warn_unseen(train_idx, eval_idx, doc_labels, name):
         print(f"WARNING [{name}]: {len(unseen)} author(s) have no training documents.")
 
 
-def make_experiments(cfg, docs, doc_labels) -> list:
-    """Return a list of (name, train_docs, test_docs, folds)."""
-    y = doc_labels.numpy()
+def make_lab_folds(docs, genre_col: str, doc_labels: np.ndarray) -> list:
+    """Return the 2 cross-genre folds on the Lab (early) dataset:
+      - Fold 0: train on 100% fiction -> validate on 100% nonfiction
+      - Fold 1: train on 100% nonfiction -> validate on 100% fiction
+    Used by run_search() to select hyperparameters and the average optimal epoch.
+    """
+    genres = docs[genre_col].to_numpy()
+    f_idx = np.where(genres == "fiction")[0]
+    nf_idx = np.where(genres == "nonfiction")[0]
 
-    if cfg.split_mode == "random":
-        train, test = split_train_test(y, cfg.test_size, cfg.seed)
-        folds = make_folds(train, y, cfg.n_folds, cfg.seed)
-        return [("random", train, test, folds)]
+    if len(f_idx) == 0 or len(nf_idx) == 0:
+        raise ValueError(f"Both 'fiction' and 'nonfiction' must be present. Found: {np.unique(genres)}")
 
-    if cfg.split_mode != "cross_genre":
-        raise ValueError("split_mode must be 'random' or 'cross_genre'")
+    _warn_unseen(f_idx, nf_idx, doc_labels, "lab fold fiction->nonfiction")
+    _warn_unseen(nf_idx, f_idx, doc_labels, "lab fold nonfiction->fiction")
 
+    return [
+        (f_idx, nf_idx),   # Fold 0: TR = fiction, VL = nonfiction
+        (nf_idx, f_idx),   # Fold 1: TR = nonfiction, VL = fiction
+    ]
+
+
+def make_phase_experiments(cfg, docs, doc_labels) -> list:
+    """Return a list of (exp_name, role, train_docs, eval_docs) for the active phase.
+
+    - In 'lab' (Early Victorian):
+        1. ('lab_fiction_to_nonfiction', 'VL', fiction_docs, nonfiction_docs)
+        2. ('lab_nonfiction_to_fiction', 'VL', nonfiction_docs, fiction_docs)
+    - In 'exam' (Late Victorian):
+        1. ('exam_fiction_to_nonfiction', 'TS', fiction_docs, nonfiction_docs)
+        2. ('exam_nonfiction_to_fiction', 'TS', nonfiction_docs, fiction_docs)
+        3. ('exam_ingenre_fiction_70_30', 'TS_INGENRE', 70% fiction_docs, 30% fiction_docs)
+    """
+    y = doc_labels.numpy() if hasattr(doc_labels, "numpy") else np.asarray(doc_labels)
     genres = docs[cfg.genre_col].to_numpy()
-    held_out = [cfg.test_genre] if cfg.test_genre else sorted(set(genres))
-    experiments = []
 
-    for genre in held_out:
-        train, test = split_cross_genre(genres, genre)
+    f_idx = np.where(genres == "fiction")[0]
+    nf_idx = np.where(genres == "nonfiction")[0]
 
-        # Inner cross-validation strategy on the remaining training genres
-        if cfg.cv_mode == "logo":
-            folds = make_genre_folds(train, genres)
-        elif cfg.cv_mode == "stratified":
-            folds = make_folds(train, y, cfg.n_folds, cfg.seed)
-        else:
-            raise ValueError("cv_mode must be 'logo' or 'stratified'")
+    if len(f_idx) == 0 or len(nf_idx) == 0:
+        raise ValueError(f"Expected 'fiction' and 'nonfiction' in {cfg.data_dir}, got {np.unique(genres)}")
 
-        _warn_unseen(train, test, y, f"test genre {genre}")
-        for i, (tr, va) in enumerate(folds):
-            _warn_unseen(tr, va, y, f"test genre {genre}, fold {i}")
+    prefix = "lab" if cfg.phase == "lab" else "exam"
+    role = "VL" if cfg.phase == "lab" else "TS"
 
-        exp_name = f"cross_genre_test_{genre}_{cfg.cv_mode}CV"
-        experiments.append((exp_name, train, test, folds))
+    experiments = [
+        (f"{prefix}_fiction_to_nonfiction", role, f_idx, nf_idx),
+        (f"{prefix}_nonfiction_to_fiction", role, nf_idx, f_idx),
+    ]
+
+    for name, _, tr, ev in experiments:
+        _warn_unseen(tr, ev, y, name)
+
+    # Optional in-genre 70/30 reference on Late Victorian (Exam phase)
+    if cfg.phase == "exam" and cfg.include_ingenre_ref:
+        ref_genre = cfg.ingenre_genre
+        ref_idx = np.where(genres == ref_genre)[0]
+        tr_ref, te_ref = train_test_split(
+            ref_idx,
+            test_size=cfg.ingenre_test_size,
+            stratify=y[ref_idx],
+            random_state=cfg.seed,
+        )
+        pct_tr = int(round((1.0 - cfg.ingenre_test_size) * 100))
+        pct_te = int(round(cfg.ingenre_test_size * 100))
+        exp_name = f"exam_ingenre_{ref_genre}_{pct_tr}_{pct_te}"
+        _warn_unseen(tr_ref, te_ref, y, exp_name)
+        experiments.append((exp_name, "TS_INGENRE", tr_ref, te_ref))
 
     return experiments

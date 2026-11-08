@@ -1,9 +1,8 @@
 """Chunk all documents, embed them with frozen BERT, cache the result.
 
-One cache file per chunk size. It holds ALL documents (train and test):
-the document-level splits decide later which chunks are used.
-The file name contains a fingerprint of the corpus (texts + order), so a
-cache made for a different corpus or a different cleaning is never reused.
+One cache file per chunk size. The file name contains a fingerprint of the
+corpus (texts + order + masking + cap), so caches from Early/Late or
+Baseline/Masked never collide.
 """
 import hashlib
 import os
@@ -17,6 +16,7 @@ from models.encoder import FrozenBertEncoder
 
 def corpus_fingerprint(cfg: Config, docs) -> str:
     h = hashlib.md5()
+    h.update(f"mask={cfg.mask_content}|cap={cfg.max_docs_per_genre}".encode())
     for doc_id, text in zip(docs[cfg.doc_col], docs[cfg.text_col]):
         h.update(str(doc_id).encode())
         h.update(text.encode("utf-8", errors="replace"))
@@ -27,16 +27,17 @@ def cache_path(cfg: Config, chunk_size: int, fp: str) -> str:
     model = cfg.model_name.replace("/", "_")
     layers = "-".join(str(l) for l in cfg.layers)
     name = (f"{model}_{cfg.pooling}_L{layers}_chunk{chunk_size}"
-            f"_ov{cfg.chunk_overlap}_{fp}.pt")
+            f"_ov{cfg.chunk_overlap}_{cfg.condition_tag}_{fp}.pt")
     return os.path.join(cfg.cache_dir, name)
 
 
-def build_embeddings(cfg: Config, docs, device, fp: str) -> None:
-    """Embed all documents for every chunk size of the search space."""
+def build_embeddings(cfg: Config, docs, device, fp: str, chunk_sizes=None) -> None:
+    """Embed all documents for the requested chunk sizes (defaults to all in search_space)."""
     os.makedirs(cfg.cache_dir, exist_ok=True)
     encoder = None  # load BERT only if needed
+    sizes = chunk_sizes if chunk_sizes is not None else cfg.search_space["chunk_size"]
 
-    for chunk_size in cfg.search_space["chunk_size"]:
+    for chunk_size in sizes:
         assert chunk_size <= cfg.max_length - 2, "chunk_size too large for BERT"
         path = cache_path(cfg, chunk_size, fp)
         if os.path.exists(path):

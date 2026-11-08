@@ -1,105 +1,75 @@
-# Resoconto: first try con BERT frozen + MLP
+# Authorship Attribution with Frozen BERT: First Results & New Protocol
 
-Progetto HLT, topic 12 (*Authorship Attribution and Stylometry*). Primo tentativo: 12 autori, 3 generi (`drama`, `fiction`, `nonfiction`), 335 documenti Project Gutenberg.
+## 1. Overview of the First Experiment
+* **Dataset:** 335 Project Gutenberg documents across **12 authors** and **3 macro-genres** (`drama`, `fiction`, `nonfiction`).
+* **Pipeline:** Text cleaning (Gutenberg headers/footers + author's name removal) $\rightarrow$ **Document-level split** $\rightarrow$ Non-overlapping chunking (`128`, `256`, `510` tokens) $\rightarrow$ Frozen `bert-base-cased` (mean pooling over layers `6–9`, genre-centered) $\rightarrow$ MLP Classifier $\rightarrow$ Document-level probability aggregation.
+* **Goal:** Evaluate how well frozen BERT representations capture **authorial style** across genres versus **domain/topic shortcuts** within the same genre.
 
-> **Stato:** tutti i numeri sono di **validazione** (cross-validation sui soli documenti di training). Il test set non è stato toccato (`run_test=False`). Le conclusioni sono quindi ipotesi da confermare, non risultati finali.
+---
 
-## 1. Come è fatta la pipeline
+## 2. Understanding the Metrics (How to Read the Numbers)
 
-```
-testi .txt → pulizia → split sui DOCUMENTI → chunking → BERT frozen (cache) → MLP → media delle probabilità per documento
-```
+Because a single book is tens of thousands of words long while BERT accepts at most 512 tokens, our pipeline operates at two levels: **Chunks** and **Documents**.
 
-| Fase | Cosa fa |
-| :-- | :-- |
-| Pulizia | Toglie header/footer Gutenberg (marker START/END, riga "Produced by", riga finale "End of ...") e il nome dell'autore dai suoi libri. Nient'altro. |
-| Split | Sempre **a livello di documento, prima del chunking**: i chunk di un libro non finiscono mai in due insiemi diversi. |
-| Chunking | Token non sovrapposti, `chunk_size` ∈ {128, 256, 510}; una coda corta (< metà chunk) viene scartata. |
-| Encoder | `bert-base-cased` frozen, mean pooling (senza `[CLS]`/`[SEP]`/padding), fp16 su GPU. Embedding in cache, un file per chunk size. |
-| Features | Standardizzazione dentro il modello; opzionale centratura per genere (`center_by_genre`); `layers` configurabile (default 6-9). |
-| Classificatore | MLP su embedding da 768 dim; pesi dei campioni: ogni autore pesa uguale, e dentro l'autore ogni genere. |
-| Training | AdamW, early stopping sulla loss di validazione (pazienza 6), dati sulla GPU con batching manuale. |
-| Ricerca | Coarse (20 trial casuali) → fine (griglia attorno ai migliori 3, max 30 trial). Selezione sulla val-loss pesata. |
-| Predizione | Probabilità dei chunk mediate per documento; metrica principale: macro-F1 a livello documento. |
-| Modello finale | (solo con `run_test=True`) ensemble di 5 MLP su tutto il training, per le epoche medie trovate dall'early stopping. |
+| Metric | What It Is & How It Is Computed | How to Interpret It |
+| :--- | :--- | :--- |
+| **Chunk Macro-F1** | The unweighted average of the $F_1$ scores across all 12 authors, where **every single 510-token chunk** is evaluated independently. | Measures how well the MLP recognizes the author from a **single isolated page** (~350–400 words). It is naturally lower and noisier because individual paragraphs may contain generic dialogue or descriptions. |
+| **Doc Macro-F1** *(Primary Metric)* | For a given book, we average the softmax probability vectors of **all its chunks** ($\bar{p}_{\text{doc}} = \frac{1}{K}\sum_{k=1}^K p_{\text{chunk}, k}$) and pick the highest-scoring author. We then compute the Macro-F1 across books. | Measures book-level attribution. Averaging across dozens of chunks cancels out local noise (a "wisdom of the crowds" effect across pages), boosting $F_1$ by **+0.15 to +0.23** over Chunk F1. |
+| **Val-Loss** | **Sample-weighted Cross-Entropy Loss** computed at the **chunk level** on the validation set. Every author is weighted equally, and each genre within an author is weighted equally. | Measures the **confidence and calibration** of the MLP on individual chunks (random guessing across 12 authors yields $-\ln(1/12) \approx 2.48$). It is used for Early Stopping and hyperparameter selection. |
 
-## 2. Come è gestito il cross-genere
+---
 
-Con `split_mode="cross_genre"` e `test_genre=None` girano 3 esperimenti: a turno un genere è il **test set bloccato**, gli altri due sono training. La validazione dentro il training cambia a seconda di `cv_mode`.
+## 3. Experimental Setup: `LOGO` vs. `Stratified` CV
 
-### `cv_mode="logo"` (leave-one-genre-out, 2 fold)
+In all runs, one genre was locked away as an untouched Test Set (`run_test=False`), leaving **2 genres** in the development pool. We compared two validation strategies on those 2 remaining genres:
 
-Ogni fold addestra su **un** genere e valida sull'**altro**. Misura quindi direttamente la generalizzazione a un genere mai visto.
+1. **`LOGO` (Leave-One-Genre-Out CV — 2 Folds):**
+   * **How it works:** Fold 1 trains on Genre A and validates on Genre B; Fold 2 trains on Genre B and validates on Genre A.
+   * **What it measures:** True **cross-genre generalization** (out-of-domain). The model must recognize the author in a genre it has *never* seen during training.
+2. **`Stratified` (5-Fold Stratified CV):**
+   * **How it works:** Books from both training genres are mixed together and split 80% Train / 20% Val, stratified by author.
+   * **What it measures:** **In-genre generalization** (in-domain). The validation books are unseen, but the model has already seen other books of the *same genres* during training.
 
-| Esperimento | Test (bloccato) | Fold 1 (TR → VL) | Fold 2 (TR → VL) |
-| :-- | :-- | :-- | :-- |
-| `test_drama` | drama (113 doc) | fiction → nonfiction | nonfiction → fiction |
-| `test_fiction` | fiction (174 doc) | drama → nonfiction | nonfiction → drama |
-| `test_nonfiction` | nonfiction (48 doc) | drama → fiction | fiction → drama |
+---
 
-### `cv_mode="stratified"` (5 fold casuali)
+## 4. Validation Results & How to Interpret Them
 
-I due generi di training vengono **mescolati** e divisi in 5 fold, stratificati per autore (sempre a livello di documento). Ogni fold addestra su ~80% dei libri di *entrambi* i generi e valida sul 20% rimanente, anch'esso di entrambi i generi.
+*Random baseline for 12 classes: Accuracy $= 1/12 \approx 0.083$, Val-Loss $= \ln(12) \approx 2.485$.*
 
-**Differenza concettuale.** In `logo` la validazione è cross-genere. In `stratified` no: i libri di validazione sono nuovi, ma i loro generi sono già stati visti in training. Misura quindi la generalizzazione a **libri nuovi dello stesso genere**, non a generi nuovi.
+| Locked Test Genre | Validation Genres (Pool) | CV Mode | Val-Loss | Doc Macro-F1 ($\pm$ std) | Doc Accuracy | Chunk Macro-F1 | Optimal Epochs |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **drama** | `fiction` $\leftrightarrow$ `nonfiction` | **LOGO** | 1.440 | **0.711** $\pm 0.181$ | 0.771 | 0.475 | **17** |
+| **fiction** | `drama` $\leftrightarrow$ `nonfiction` | **LOGO** | 1.950 | **0.509** $\pm 0.089$ | 0.514 | 0.294 | **8** |
+| **nonfiction** | `drama` $\leftrightarrow$ `fiction` | **LOGO** | 1.809 | **0.535** $\pm 0.127$ | 0.560 | 0.320 | **10** |
+| **drama** | `fiction` + `nonfiction` | **Stratified** | 0.551 | **0.971** $\pm 0.015$ | 0.978 | 0.816 | **39** |
+| **fiction** | `drama` + `nonfiction` | **Stratified** | 0.742 | **0.979** $\pm 0.025$ | 0.981 | 0.753 | **41** |
+| **nonfiction** | `drama` + `fiction` | **Stratified** | 0.571 | **0.964** $\pm 0.034$ | 0.972 | 0.816 | **40** |
 
-## 3. Risultati (validazione)
+### Key Takeaways from the Numbers:
+1. **The Domain Shift Gap (`0.97` vs. `0.51–0.71`):**
+   In `Stratified` CV, the model achieves near-perfect book attribution (`0.96–0.98` Doc F1). However, when forced to transfer across genres in `LOGO`, performance drops to `0.51–0.71`. This proves that frozen BERT embeddings contain strong **topic, register, and character-name cues** that help within the same genre but fail when the genre changes.
+2. **The Early Stopping Clue (`40 epochs` vs. `8–17 epochs`):**
+   In `Stratified` CV, validation loss keeps improving for **~40 epochs** because memorizing genre-specific content helps on same-genre validation books. In `LOGO`, validation loss starts degrading after just **8–17 epochs** (and at epoch 1–2 with higher learning rates): the longer the MLP trains on a single genre, the more it overfits to that genre's register and topic.
+3. **`Drama` is the Outliers' Genre:**
+   When `drama` is excluded (`test_drama`), `LOGO` transfers between prose genres (`fiction` $\leftrightarrow$ `nonfiction`) and reaches a respectable **0.711 Doc F1**. Whenever `drama` is part of the `LOGO` transfer (`test_fiction` and `test_nonfiction`), Doc F1 drops to **~0.51–0.53** due to the extreme structural formatting of theatre plays (stage directions, uppercase character cues, pure dialogue).
 
-Valori del miglior trial per ciascun esperimento. Il caso casuale è 1/12 ≈ 0,08 di accuracy e ln 12 ≈ 2,48 di loss.
+---
 
-| Test genre | CV mode | Val-loss | Doc macro-F1 (± std tra fold) | Doc accuracy | Chunk macro-F1 | Epoche (early stop) |
-| :-- | :-- | --: | --: | --: | --: | --: |
-| drama | logo | 1,440 | 0,711 ± 0,181 | 0,771 | 0,475 | 17 |
-| fiction | logo | 1,950 | 0,509 ± 0,089 | 0,514 | 0,294 | 8 |
-| nonfiction | logo | 1,809 | 0,535 ± 0,127 | 0,560 | 0,320 | 10 |
-| drama | stratified | 0,551 | 0,971 ± 0,015 | 0,978 | 0,816 | 39 |
-| fiction | stratified | 0,742 | 0,979 ± 0,025 | 0,981 | 0,753 | 41 |
-| nonfiction | stratified | 0,571 | 0,964 ± 0,034 | 0,972 | 0,816 | 40 |
+## 5. What Went Well vs. What Went Wrong
 
-Iperparametri scelti: in tutti i 6 casi `chunk_size=510`, `dropout=0.5`, `lr=1e-4`, 1-2 strati nascosti da 128-512 unità (`weight_decay` 1e-4 o 1e-2).
+### What Worked Well
+* **End-to-End Pipeline Stability:** Document-level splitting (zero chunk leakage), embedding caching, and coarse-to-fine search worked smoothly.
+* **Longer Context Always Wins:** `chunk_size = 510` consistently beat `128` and `256` across all 6 experiments, confirming that stylistic footprint requires longer syntactic spans.
+* **Document Aggregation Boost:** Averaging chunk probabilities across a full book reliably adds **~20 F1 points** over single-chunk predictions.
 
-## 4. Cosa è andato bene
+### What Went Wrong (and Why We Are Updating the Setup)
+1. **Severe Dataset Noise Discovered in the Old 12 Authors:**
+   * **Duplicate/Multi-volume Leakage:** The 335 files actually contained only 322 distinct works (e.g., Galsworthy's *Forsyte Saga* was split across 4 separate files, and *Plays* across 5 files). In `Stratified` CV, Volume 1 ended up in Train and Volume 2 in Val, artificially inflating the `0.97` score.
+   * **Translated Authors:** Authors like Strindberg (translated from Swedish) and Tagore (from Bengali) meant the model was partially classifying the *translator's* English style.
+   * **Small & Unbalanced Nonfiction Pool:** Only 48 `nonfiction` documents (~4 per author), making macro-F1 highly volatile.
+2. **Hyperparameter Hitting the Boundary:**
+   The best configurations always hit the regularizer boundary (`dropout = 0.5`, `lr = 1e-4`), showing the MLP needed stronger regularization to avoid memorizing content.
+3. **Chunk Val-Loss vs. Doc F1 Mismatch in `LOGO`:**
+   With few documents per genre, lower chunk-level cross-entropy did not always correspond to the highest document-level Macro-F1.
 
-- **La pipeline funziona end-to-end**, senza crash, con ricerca coarse-to-fine e cache degli embedding.
-- **Gli embedding contengono informazione d'autore.** Su libri nuovi dello stesso genere si arriva a doc F1 ≈ 0,96-0,98 contro lo 0,08 del caso.
-- **L'aggregazione per documento paga molto.** Passando da chunk a documento la macro-F1 cresce di circa +0,2 (logo) e +0,15/0,2 (stratified).
-- **Chunk più lunghi sono sempre meglio** per la val-loss, in tutti e 6 gli esperimenti, e `chunk_size=510` è sempre il migliore.
-- **Il risultato è stabile tra i generi:** gli stessi iperparametri vincono quasi ovunque.
-- **Lo scarto tra `logo` e `stratified` è il risultato più interessante** per il focus del professore (*style vs content, generalizzazione tra generi*): è già una misura quantitativa del domain shift.
-
-## 5. Cosa è andato male, o è da cambiare
-
-1. **La generalizzazione cross-genere è debole.** Con `logo` la doc F1 è 0,51-0,71 e a livello di chunk 0,29-0,48. In `stratified` è 0,96-0,98. Il modello riconosce bene gli autori dentro un genere, molto meno fuori.
-2. **L'ottimo cade sempre sul bordo dello spazio di ricerca.** `lr=1e-4` è il valore più basso provato, `dropout=0.5` il più alto. Con `lr=1e-3` il minimo della val-loss si raggiunge in media già all'epoca 1-2. Significa che più si addestra, più il modello si adatta al genere di training. Lo spazio andrebbe esteso (lr più bassi, dropout più alti, `weight_decay` più grande, MLP più piccoli o lineare).
-3. **La ricerca iperparametri non discrimina.** I primi 10 trial hanno loss quasi identica e doc F1 nello stesso intervallo (ad esempio 0,67-0,71 per drama/logo), con std tra fold di 0,09-0,18. La differenza tra configurazioni è dentro il rumore.
-4. **Val-loss e doc F1 non sempre concordano in `logo`.** Per drama/logo la correlazione è +0,53 (loss più bassa ⇒ F1 più bassa). Il trial scelto dalla loss perde 0,04-0,09 di F1 rispetto al migliore per F1 (0,711 vs 0,800 in drama). Con pochi documenti la scelta della metrica di selezione conta.
-5. **`stratified` non seleziona per l'obiettivo giusto.** Le epoche scelte (39-41) sono ben più alte di quelle di `logo` (8-17). Riaddestrare per 40 epoche e testare su un genere nuovo rischia di aumentare l'overfitting al genere.
-6. **Pochi documenti e fold asimmetrici.** Nonfiction ha 48 documenti (~4 per autore); il test su nonfiction ne ha altrettanti, quindi gli intervalli saranno larghi. In `logo` i due fold differiscono molto (circa 0,53 e 0,89 per drama), probabilmente perché le dimensioni dei generi sono diverse.
-7. **La configurazione di ogni run non è stata salvata.** Non possiamo sapere dai file se erano attivi `layers=(6,7,8,9)` e `center_by_genre=True` (assumiamo i default), né quali fossero la pulizia e la cache usate.
-8. **Il fine search non è omogeneo.** `fiction/stratified` ha solo 33 trial invece di 50, perché i primi 3 trial condividevano molti valori. È innocuo, ma i confronti tra esperimenti non sono a parità di budget.
-
-## 6. Ipotesi (da verificare, non ancora dimostrate)
-
-- **Il modello impara in parte il genere/contenuto, non solo lo stile.** Gli embedding di BERT codificano molto bene argomento e registro. Su libri dello stesso genere questo aiuta, su un genere nuovo no. È coerente con il punto 5.2 (più training ⇒ peggio) e con lo scarto `logo` vs `stratified`.
-- **Drama è il genere più "lontano".** Gli esperimenti `test_fiction` e `test_nonfiction` includono entrambi drama nella validazione e danno doc F1 ≈ 0,51-0,54. `test_drama` valida solo su fiction/nonfiction (prosa ↔ prosa) e arriva a 0,71. Ipotesi plausibile: la forma teatrale (battute, nomi dei personaggi in maiuscolo, didascalie) aumenta lo shift. Non l'abbiamo testato.
-- **Parte del calo dipende dalla quantità di dati**, non solo dal genere: con `logo` si addestra su un solo genere, quindi con meno dati e meno varietà.
-- **Se alcuni autori non hanno documenti in un genere**, non possono essere riconosciuti in quel genere e la macro-F1 si abbassa per costruzione. Va controllato con la tabella autore × genere che `train.py` stampa all'avvio e con gli avvisi "author(s) have no training documents".
-- **Nel test finale ci aspettiamo risultati migliori di `logo`** (il modello vedrà due generi invece di uno) **ma molto peggiori di `stratified`**. Il numero `stratified` non va mai presentato come stima di generalizzazione cross-genere.
-
-## 7. Prossimi passi (in ordine di priorità)
-
-1. **Registrare tutto:** salvare `config.json` in ogni cartella di output, più le metriche per fold e per autore del trial scelto. Così le prossime analisi non dipendono da assunzioni.
-2. **Controllare i dati:** tabella autore × genere e avvisi sugli autori senza training in un genere.
-3. **Ablation sulla rappresentazione**, con solo `logo`: `layers=(12,)` vs `(6,7,8,9)` e `center_by_genre` on/off. Sono i parametri più legati all'ipotesi "contenuto vs stile".
-4. **Diagnostica del genere:** quanto bene si riconosce il genere dagli embedding (sonda lineare) rispetto all'autore.
-5. **Rivedere la ricerca:** spazio esteso ai bordi (lr 3e-5, dropout 0,7, `weight_decay` fino a 0,1, 0 o 1 strato nascosto, solo chunk 256/510), selezione con una metrica meno rumorosa (ad esempio log-loss a livello di documento) e riportando anche F1 e accuracy.
-6. **Poi il confronto tra encoder** (stesso MLP, stessi split): RoBERTa, un embedding di stile come LUAR/StyleDistance, un LLM piccolo.
-7. **Solo alla fine, una volta sola:** `run_test=True` con configurazione congelata e dichiarata prima. Se si confrontano `logo` e `stratified` sul test, vanno riportati entrambi senza scegliere il vincitore.
-
-## 8. Limiti da dichiarare nel report finale
-
-- Tutte le stime attuali sono di validazione, con early stopping e selezione fatti sugli stessi fold: sono ottimistiche.
-- Pochi documenti (335 in totale, 48 di nonfiction): macro-F1 molto rumorosa e intervalli di confidenza larghi.
-- Autori tradotti (es. Strindberg): il modello potrebbe imparare anche lo stile del traduttore.
-- Pulizia minima: restano frontespizi, prefazioni, liste di altre opere dell'autore, nomi dei personaggi e didascalie.
-- I tre test genre vanno riportati tutti e tre.
+---

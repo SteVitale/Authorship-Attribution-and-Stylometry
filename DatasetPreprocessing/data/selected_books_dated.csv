@@ -1,0 +1,10 @@
+id,title,author,authoryearofbirth,authoryearofdeath,period,genre,downloads,year,ol_title,ol_key,match_score,year_flags,year_source
+PG98,A Tale of Two Cities,"Dickens, Charles",1812.0,1870.0,early_victorian,fiction,11283.0,1800,A Tale of Two Cities,/works/OL8193465W,1.0,ambiguous_years;before_age_15,openlibrary
+PG33,The Scarlet Letter,"Hawthorne, Nathaniel",1804.0,1864.0,early_victorian,fiction,2048.0,1800,The Scarlet Letter,/works/OL455305W,1.0,ambiguous_years;before_age_15,openlibrary
+PG154,The Rise of Silas Lapham,"Howells, William Dean",1837.0,1920.0,early_victorian,fiction,262.0,1884,The Rise of Silas Lapham,/works/OL69032W,1.0,ambiguous_years,openlibrary
+PG4397,The Forsyte Saga - Complete,"Galsworthy, John",1867.0,1933.0,late_victorian,fiction,421.0,,,,,no_match,openlibrary
+PG215,The Call of the Wild,"London, Jack",1876.0,1916.0,late_victorian,fiction,2940.0,1903,The Call of the Wild,/works/OL14942956W,1.0,ambiguous_years,openlibrary
+PG1654,An Unsocial Socialist,"Shaw, Bernard",1856.0,1950.0,late_victorian,fiction,52.0,1887,An Unsocial Socialist,/works/OL1066453W,1.0,ambiguous_years,openlibrary
+PG1424,Castle Rackrent,"Edgeworth, Maria",1767.0,1849.0,romantic,fiction,125.0,1800,Castle Rackrent,/works/OL1124049W,1.0,ambiguous_years,openlibrary
+PG41,The Legend of Sleepy Hollow,"Irving, Washington",1783.0,1859.0,romantic,fiction,2216.0,1820,The Legend of Sleepy Hollow,/works/OL63985W,1.0,ambiguous_years,openlibrary
+PG36686,The Vicar of Wrexhill,"Trollope, Frances Milton",1780.0,1863.0,romantic,fiction,13.0,1837,The vicar of Wrexhill,/works/OL2147970W,1.0,ambiguous_years,openlibrary

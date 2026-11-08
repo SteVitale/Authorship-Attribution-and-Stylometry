@@ -44,8 +44,8 @@ class Config:
 
     # --- Coarse-to-fine hyperparameter search ---
     search_space: dict = field(default_factory=lambda: {
-        "chunk_size": [128, 256, 510],
-        "hidden_dim": [128, 256, 512],
+        "chunk_size": [256, 510],
+        "hidden_dim": [64, 128, 256, 512],
         "n_hidden_layers": [1, 2],
         "dropout": [0.1, 0.3, 0.5],
         "lr": [1e-4, 3e-4, 1e-3],

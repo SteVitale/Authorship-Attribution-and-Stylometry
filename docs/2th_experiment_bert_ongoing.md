@@ -11,7 +11,7 @@ The encoder (BERT) is frozen; only a small MLP head is trained.
 
 | Set | Role | Authors | Era (birth year + 40) |
 | :-- | :-- | :-- | :-- |
-| **Early** | **Lab** (development: look at results, tune, compare) | 14 | 1830–1880 |
+| **Early** | **Lab** (development: look at results, tune, compare) | 13 | 1830–1880 |
 | **Late** | **Exam** (final evaluation, run once) | 10 | 1880–1930 |
 
 - The two author sets are **disjoint**: nothing tuned on Early is tuned on the Exam authors.

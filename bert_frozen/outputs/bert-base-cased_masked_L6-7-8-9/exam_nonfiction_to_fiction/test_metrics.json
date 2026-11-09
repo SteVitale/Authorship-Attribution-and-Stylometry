@@ -1,0 +1,242 @@
+{
+  "phase": "exam",
+  "role": "TS",
+  "condition": "masked",
+  "best_params_used": {
+    "chunk_size": 510,
+    "hidden_dim": 256,
+    "n_hidden_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "epochs": 6
+  },
+  "metrics": {
+    "doc_nll": 0.6224575042724609,
+    "doc_macro_f1": 0.9130216846463988,
+    "doc_accuracy": 0.9213483146067416,
+    "chunk_macro_f1": 0.6212435973583752,
+    "chunk_accuracy": 0.6456987858434513
+  },
+  "bootstrap_ci": {
+    "doc_accuracy": {
+      "low": 0.8651685393258427,
+      "high": 0.9662921348314607
+    },
+    "doc_macro_f1": {
+      "low": 0.8386952468696109,
+      "high": 0.9652937721201788
+    }
+  },
+  "per_author": {
+    "01_Stevenson, Robert Louis": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9565217391304348,
+      "support": 12.0
+    },
+    "02_Chesterton, G. K. (Gilbert Keith)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    },
+    "03_Jerome, Jerome K. (Jerome Klapka)": {
+      "precision": 1.0,
+      "recall": 0.5833333333333334,
+      "f1-score": 0.7368421052631579,
+      "support": 12.0
+    },
+    "04_Wells, H. G. (Herbert George)": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9565217391304348,
+      "support": 12.0
+    },
+    "05_Allen, Grant": {
+      "precision": 0.9166666666666666,
+      "recall": 1.0,
+      "f1-score": 0.9565217391304348,
+      "support": 11.0
+    },
+    "06_Jefferies, Richard": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1-score": 0.8571428571428571,
+      "support": 6.0
+    },
+    "07_London, Jack": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 12.0
+    },
+    "08_Yeats, W. B. (William Butler)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "09_Benson, Arthur Christopher": {
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1-score": 0.8333333333333334,
+      "support": 5.0
+    },
+    "10_Hudson, W. H. (William Henry)": {
+      "precision": 0.7142857142857143,
+      "recall": 1.0,
+      "f1-score": 0.8333333333333334,
+      "support": 5.0
+    },
+    "accuracy": 0.9213483146067416,
+    "macro avg": {
+      "precision": 0.9095238095238093,
+      "recall": 0.9416666666666667,
+      "f1-score": 0.9130216846463988,
+      "support": 89.0
+    },
+    "weighted avg": {
+      "precision": 0.9407437132156232,
+      "recall": 0.9213483146067416,
+      "f1-score": 0.9190624338080179,
+      "support": 89.0
+    }
+  },
+  "confusion_matrix": {
+    "authors": [
+      "01_Stevenson, Robert Louis",
+      "02_Chesterton, G. K. (Gilbert Keith)",
+      "03_Jerome, Jerome K. (Jerome Klapka)",
+      "04_Wells, H. G. (Herbert George)",
+      "05_Allen, Grant",
+      "06_Jefferies, Richard",
+      "07_London, Jack",
+      "08_Yeats, W. B. (William Butler)",
+      "09_Benson, Arthur Christopher",
+      "10_Hudson, W. H. (William Henry)"
+    ],
+    "rows_true_cols_pred": [
+      [
+        11,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        7,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        11,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ]
+    ]
+  }
+}

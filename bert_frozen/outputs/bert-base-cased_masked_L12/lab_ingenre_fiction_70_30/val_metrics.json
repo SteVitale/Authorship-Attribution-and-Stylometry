@@ -1,0 +1,338 @@
+{
+  "phase": "lab",
+  "role": "VL_INGENRE",
+  "condition": "masked",
+  "best_params_used": {
+    "chunk_size": 510,
+    "hidden_dim": 256,
+    "n_hidden_layers": 2,
+    "dropout": 0.7,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "epochs": 17
+  },
+  "metrics": {
+    "doc_nll": 0.35656383633613586,
+    "doc_macro_f1": 0.9780219780219781,
+    "doc_accuracy": 0.9777777777777777,
+    "chunk_macro_f1": 0.7721223189586619,
+    "chunk_accuracy": 0.8032418251663075
+  },
+  "bootstrap_ci": {
+    "doc_accuracy": {
+      "low": 0.9333333333333333,
+      "high": 1.0
+    },
+    "doc_macro_f1": {
+      "low": 0.9120879120879122,
+      "high": 1.0
+    }
+  },
+  "per_author": {
+    "01_Howells, William Dean": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1-score": 0.8571428571428571,
+      "support": 3.0
+    },
+    "02_Twain, Mark": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "03_Abbott, Jacob": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "04_Dickens, Charles": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "05_Yonge, Charlotte M. (Charlotte Mary)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "06_Baring-Gould, S. (Sabine)": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "07_Kingston, William Henry Giles": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "08_Kingsley, Charles": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "09_Thackeray, William Makepeace": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "10_Stowe, Harriet Beecher": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "11_Trollope, Anthony": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "12_Ellis, Edward Sylvester": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "13_Besant, Walter": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "accuracy": 0.9777777777777777,
+    "macro avg": {
+      "precision": 0.9807692307692307,
+      "recall": 0.9807692307692307,
+      "f1-score": 0.9780219780219781,
+      "support": 45.0
+    },
+    "weighted avg": {
+      "precision": 0.9833333333333333,
+      "recall": 0.9777777777777777,
+      "f1-score": 0.9777777777777777,
+      "support": 45.0
+    }
+  },
+  "confusion_matrix": {
+    "authors": [
+      "01_Howells, William Dean",
+      "02_Twain, Mark",
+      "03_Abbott, Jacob",
+      "04_Dickens, Charles",
+      "05_Yonge, Charlotte M. (Charlotte Mary)",
+      "06_Baring-Gould, S. (Sabine)",
+      "07_Kingston, William Henry Giles",
+      "08_Kingsley, Charles",
+      "09_Thackeray, William Makepeace",
+      "10_Stowe, Harriet Beecher",
+      "11_Trollope, Anthony",
+      "12_Ellis, Edward Sylvester",
+      "13_Besant, Walter"
+    ],
+    "rows_true_cols_pred": [
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ]
+  }
+}

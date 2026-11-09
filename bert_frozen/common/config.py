@@ -19,7 +19,7 @@ class Config:
     # --- Cleaning & Content Masking (2x2 Matrix) ---
     clean_text: bool = True            # remove the Project Gutenberg header/footer
     remove_author_name: bool = True    # remove the author's name from his/her own documents
-    mask_content: bool = True         # True = mask proper nouns (characters/places) and numbers with [MASK]
+    mask_content: bool = False         # True = mask proper nouns (characters/places) and numbers with [MASK]
     mask_token: str = "[MASK]"
 
     # --- In-Genre Reference (70% TR / 30% TS of one genre; same authors, new books) ---

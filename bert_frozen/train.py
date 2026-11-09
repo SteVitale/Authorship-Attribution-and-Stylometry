@@ -42,6 +42,8 @@ def parse_args():
         help="In 'lab' phase, re-run hyperparameter search even if best_params.json exists.",
     )
     parser.add_argument("--layers", type=int, nargs="+", help="hidden layers to average, e.g. --layers 6 7 8 9")
+    parser.add_argument("--no-center", action="store_true", help="ablation: no per-genre centering")
+    parser.add_argument("--scale-genre", action="store_true", help="ablation: per-genre centering AND scaling (z-score)")
     parser.add_argument("--force-exam", action="store_true",
                         help="re-run the exam even if results already exist (declare it in the report)")
     parser.add_argument(
@@ -97,7 +99,7 @@ def evaluate_direction(cfg, name, role, train_docs, eval_docs, best, docs,
             "rows_true_cols_pred": confusion(doc_true, doc_pred, labels.num_classes),
         },
     }
-    fname = "val_metrics.json" if role == "VL" else "test_metrics.json"
+    fname = "val_metrics.json" if role.startswith("VL") else "test_metrics.json"
     save_json(result, os.path.join(out_dir, fname))
     torch.save([m.model.state_dict() for m in models], os.path.join(out_dir, "ensemble.pt"))
     return {
@@ -121,11 +123,15 @@ def main():
         cfg.mask_content = True
     if args.layers:
         cfg.layers = tuple(args.layers)
+    if args.no_center:
+        cfg.center_by_genre = False
+    if args.scale_genre:
+        cfg.scale_by_genre = True
 
     set_seed(cfg.seed)
     device = get_device()
     print(f"Device: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""))
-    print(f"Phase : {cfg.phase.upper()} | Corpus: {cfg.data_dir} | Condition: {cfg.condition_tag.upper()}")
+    print(f"Phase : {cfg.phase.upper()} | Corpus: {cfg.data_dir} | Condition: {cfg.condition_tag.upper()} | Output: {cfg.output_dir}/{cfg.run_tag}")
 
     cond_out_dir = os.path.join(cfg.output_dir, cfg.run_tag)
     os.makedirs(cond_out_dir, exist_ok=True)
@@ -162,7 +168,7 @@ def main():
         for cs in cfg.search_space["chunk_size"]:
             x, chunk_doc = load_embeddings(cfg, cs, fp)
             if cfg.center_by_genre:
-                x = center_by_genre(x, chunk_doc, info.genres)
+                x = center_by_genre(x, chunk_doc, info.genres, cfg.scale_by_genre)
             embeddings[cs] = (x, chunk_doc)
 
         os.makedirs(lab_search_dir, exist_ok=True)
@@ -193,7 +199,7 @@ def main():
         with open(os.path.join(lab_search_dir, "config.json")) as f:
             lab_cfg = json.load(f)
         now = json.loads(json.dumps(cfg.to_dict()))
-        for key in ("model_name", "pooling", "layers", "center_by_genre", "mask_content", "max_docs_per_genre",
+        for key in ("model_name", "pooling", "layers", "center_by_genre", "scale_by_genre", "mask_content", "max_docs_per_genre",
                     "clean_text", "remove_author_name", "use_sample_weights"):
             if lab_cfg.get(key) != now[key]:
                 raise ValueError(f"Exam config differs from the Lab one: {key} = {now[key]} (lab: {lab_cfg.get(key)})")
@@ -207,7 +213,7 @@ def main():
         build_embeddings(cfg, docs, device, fp, chunk_sizes=[winning_cs])
         x, chunk_doc = load_embeddings(cfg, winning_cs, fp)
         if cfg.center_by_genre:
-            x = center_by_genre(x, chunk_doc, info.genres)
+            x = center_by_genre(x, chunk_doc, info.genres, cfg.scale_by_genre)
         embeddings = {winning_cs: (x, chunk_doc)}
     else:
         raise ValueError("cfg.phase must be 'lab' or 'exam'")

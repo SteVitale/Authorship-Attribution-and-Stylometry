@@ -63,8 +63,9 @@ def make_phase_experiments(cfg, docs, doc_labels) -> list:
     for name, _, tr, ev in experiments:
         _warn_unseen(tr, ev, y, name)
 
-    # Optional in-genre 70/30 reference on Late Victorian (Exam phase)
-    if cfg.phase == "exam" and cfg.include_ingenre_ref:
+    # Optional in-genre 70/30 reference (same authors, new books of the SAME genre): shows how much is
+    # lost when the genre changes, and works as a health check of the pipeline.
+    if cfg.include_ingenre_ref:
         ref_genre = cfg.ingenre_genre
         ref_idx = np.where(genres == ref_genre)[0]
         tr_ref, te_ref = train_test_split(
@@ -75,8 +76,8 @@ def make_phase_experiments(cfg, docs, doc_labels) -> list:
         )
         pct_tr = int(round((1.0 - cfg.ingenre_test_size) * 100))
         pct_te = int(round(cfg.ingenre_test_size * 100))
-        exp_name = f"exam_ingenre_{ref_genre}_{pct_tr}_{pct_te}"
+        exp_name = f"{prefix}_ingenre_{ref_genre}_{pct_tr}_{pct_te}"
         _warn_unseen(tr_ref, te_ref, y, exp_name)
-        experiments.append((exp_name, "TS_INGENRE", tr_ref, te_ref))
+        experiments.append((exp_name, "VL_INGENRE" if cfg.phase == "lab" else "TS_INGENRE", tr_ref, te_ref))
 
     return experiments

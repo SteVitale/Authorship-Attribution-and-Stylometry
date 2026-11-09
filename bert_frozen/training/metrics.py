@@ -15,14 +15,20 @@ def compute_metrics(y_true, y_pred) -> dict:
     }
 
 
+def doc_probs(probs, chunk_doc):
+    """Mean probability of the chunks of every document: (document rows, [n_docs, n_classes])."""
+    docs, inverse = torch.unique(chunk_doc, return_inverse=True)
+    sums = torch.zeros(len(docs), probs.shape[1]).index_add_(0, inverse, probs)
+    return docs, sums / torch.bincount(inverse).unsqueeze(1)
+
+
 def aggregate_by_doc(probs, chunk_doc, doc_labels):
     """Average the chunk probabilities of each document.
 
     Returns (true author, predicted author) for every document.
     """
-    docs = torch.unique(chunk_doc)
-    pred = [probs[chunk_doc == d].mean(dim=0).argmax().item() for d in docs]
-    return doc_labels[docs].tolist(), pred
+    docs, p = doc_probs(probs, chunk_doc)
+    return doc_labels[docs].tolist(), p.argmax(dim=1).tolist()
 
 
 def evaluate_predictions(probs, chunk_doc, doc_labels) -> dict:
@@ -31,7 +37,11 @@ def evaluate_predictions(probs, chunk_doc, doc_labels) -> dict:
                             probs.argmax(dim=1).tolist())
     doc_true, doc_pred = aggregate_by_doc(probs, chunk_doc, doc_labels)
     doc = compute_metrics(doc_true, doc_pred)
+    docs, p = doc_probs(probs, chunk_doc)
+    y = doc_labels[docs]
+    doc_nll = -torch.log(p[torch.arange(len(y)), y].clamp(min=1e-9)).mean().item()   # log-loss of the book-level prediction
     return {
+        "doc_nll": doc_nll,
         "doc_macro_f1": doc["macro_f1"],
         "doc_accuracy": doc["accuracy"],
         "chunk_macro_f1": chunk["macro_f1"],
@@ -61,5 +71,7 @@ def bootstrap_ci(y_true, y_pred, n_boot: int, seed: int = 0) -> dict:
         m = compute_metrics(t[i].tolist(), p[i].tolist())
         accs.append(m["accuracy"])
         f1s.append(m["macro_f1"])
-    return {"doc_accuracy_ci95": np.percentile(accs, [2.5, 97.5]).tolist(),
-            "doc_macro_f1_ci95": np.percentile(f1s, [2.5, 97.5]).tolist()}
+    a_lo, a_hi = np.percentile(accs, [2.5, 97.5])
+    f_lo, f_hi = np.percentile(f1s, [2.5, 97.5])
+    return {"doc_accuracy": {"low": float(a_lo), "high": float(a_hi)},
+            "doc_macro_f1": {"low": float(f_lo), "high": float(f_hi)}}

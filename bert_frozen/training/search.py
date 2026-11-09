@@ -10,7 +10,17 @@ from training.cross_val import cross_validate
 
 
 def _dict_combinations(space: dict) -> list:
-    return [dict(zip(space, values)) for values in itertools.product(*space.values())]
+    """All combinations of the space, without duplicates."""
+    out, seen = [], set()
+    for values in itertools.product(*space.values()):
+        c = dict(zip(space, values))
+        if c.get("n_hidden_layers") == 0:           # linear head: hidden_dim and dropout are not used
+            c["hidden_dim"], c["dropout"] = space["hidden_dim"][0], space["dropout"][0]
+        key = tuple(sorted(c.items()))
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return out
 
 
 def make_coarse_trials(space: dict, n_trials: int, seed: int) -> list:
@@ -41,11 +51,16 @@ def _run_trials(trials, stage, cfg, embeddings, info, folds, device, results):
         s = cross_validate(params, cfg, embeddings[params["chunk_size"]],
                            info, folds, device)
         # Higher is better, whatever the metric
-        s["select_score"] = (-s["val_loss_mean"] if cfg.selection_metric == "val_loss"
-                             else s["doc_macro_f1_mean"])
+        if cfg.selection_metric == "doc_nll":
+            s["select_score"] = -s["doc_nll_mean"]
+        elif cfg.selection_metric == "val_loss":
+            s["select_score"] = -s["val_loss_mean"]
+        else:
+            s["select_score"] = s["doc_macro_f1_mean"]
         results.append({"stage": stage, **params, **s})
         print(f"[{stage} {i}/{len(trials)}] {params} (stop ep ~{s['best_epochs_mean']}) -> "
-              f"val loss {s['val_loss_mean']:.4f} | "
+              f"doc NLL {s['doc_nll_mean']:.4f} | val loss {s['val_loss_mean']:.4f} | "
+              f"doc acc {s['doc_accuracy_mean']:.3f} | "
               f"doc macro-F1 {s['doc_macro_f1_mean']:.4f} (+/- {s['doc_macro_f1_std']:.4f})")
 
 

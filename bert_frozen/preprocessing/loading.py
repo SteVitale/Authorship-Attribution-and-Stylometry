@@ -151,8 +151,10 @@ def select_chunks(x: torch.Tensor, chunk_doc: torch.Tensor, info: DocInfo, doc_i
     return x[mask], info.labels[docs], info.genres[docs], docs
 
 
-def center_by_genre(x: torch.Tensor, chunk_doc: torch.Tensor, doc_genres: torch.Tensor):
-    """Subtract from every chunk the mean embedding of its genre.
+def center_by_genre(x: torch.Tensor, chunk_doc: torch.Tensor, doc_genres: torch.Tensor,
+                    scale: bool = False):
+    """Subtract from every chunk the mean embedding of its genre (and, if scale, divide by the
+    standard deviation of its genre).
 
     Uses no author labels, so it is also valid on the target evaluation genre.
     """
@@ -160,5 +162,8 @@ def center_by_genre(x: torch.Tensor, chunk_doc: torch.Tensor, doc_genres: torch.
     g = doc_genres[chunk_doc]
     for k in g.unique():
         m = g == k
-        x[m] -= x[m].mean(dim=0)
+        xm = x[m] - x[m].mean(dim=0)
+        if scale:
+            xm = xm / xm.std(dim=0).clamp(min=1e-6)
+        x[m] = xm
     return x

@@ -71,6 +71,16 @@ Each combination has its own output folder (`outputs/<encoder>_<condition>_L<lay
 To compare only the effect of masking, give the masked run the same hyperparameters as the baseline run
 (otherwise masking and re-tuning are confounded; declare which was done).
 
+### Unsupervised Genre Alignment (`center_by_genre`)
+When encoding texts with frozen BERT, the resulting 768-dimensional embeddings capture not only authorial style, but also a strong macroscopic **genre shift**: `fiction` chunks (narrative past tense, dialogue) and `nonfiction` chunks (expository present tense, argumentative connectors) naturally cluster in different regions of the latent space. If an MLP classifier is trained exclusively on `fiction` coordinates and evaluated directly on `nonfiction` coordinates, this geometric shift degrades classification performance.
+
+To mitigate this without leaking author labels, we apply **Unsupervised Genre Mean Centering** (`center_by_genre=True`), a first-order *Unsupervised Domain Adaptation* technique:
+$$\tilde{\mathbf{x}}_i = \mathbf{x}_i - \boldsymbol{\mu}_{g(i)}, \quad \text{where} \quad \boldsymbol{\mu}_g = \frac{1}{|C_g|} \sum_{j \in C_g} \mathbf{x}_j$$
+
+* **How it works:** For each genre $g \in \{\text{fiction}, \text{nonfiction}\}$, we compute the centroid $\boldsymbol{\mu}_g$ across all chunks belonging to that genre (representing the "average generic novel" or "average generic essay") and subtract it from every chunk of that genre.
+* **Why it is valid on the Test Set (Zero Label Leakage):** Computing $\boldsymbol{\mu}_g$ only requires knowing the macroscopic genre of the evaluation corpus (which is known by design in a cross-genre benchmark) and **never accesses author labels**.
+* **Complementarity with Content Masking:** While `spaCy` Content Masking operates at the **token level** (removing topic-specific proper nouns and entities before BERT), `center_by_genre` operates in the **latent space** (aligning the global distribution of the two genres onto the origin $\mathbf{0}$ so that the MLP only evaluates how a specific author deviates from the average of that genre). Its exact impact is quantified in our Lab phase via the `--no-center` and `--scale-genre` ablations.
+
 ## 6. Rules
 
 1. **The Exam is run once**, after the configuration is frozen. No result of the Exam may change a choice.

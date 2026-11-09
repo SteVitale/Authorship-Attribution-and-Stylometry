@@ -1,4 +1,4 @@
-# Authorship Attribution with Frozen BERT: First Results & New Protocol
+# Authorship Attribution with Frozen BERT: First Results
 
 ## 1. Overview of the First Experiment
 

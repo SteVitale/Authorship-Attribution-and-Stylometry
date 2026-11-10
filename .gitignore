@@ -6,7 +6,10 @@ venv/
 .venv/
 env/
 *.pt
+*.pkl
 .pytest_cache/
 *.txt
+*.csv
 .DS_Store
 Thumbs.db
+*.png

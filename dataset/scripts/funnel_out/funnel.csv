@@ -1,0 +1,21 @@
+step,docs,authors,scartati,% del totale
+Totale SPGC,57713,18821,0,100.0
+Solo inglese,46972,15355,10741,81.39
+Solo testi (type = Text),45790,15290,1182,79.34
+Autore e titolo presenti,43913,15290,1877,76.09
+No autori Various / Anonymous / Unknown,40196,15285,3717,69.65
+"No raccolte (complete works, anthology...)",39576,15223,620,68.57
+No ID duplicati,39576,15223,0,68.57
+No duplicati autore + titolo,39207,15223,369,67.93
+Un solo macro-genere,27050,9009,12157,46.87
+Solo fiction e nonfiction,24244,8006,2806,42.01
+No autori in blacklist,24144,8001,100,41.83
+"No titoli spuri (omnibus, estratti, traduzioni)",24015,7964,129,41.61
+[Early] Documenti nell'era,6581,1599,17434,11.4
+[Early] 1 opera = 1 file (dedup volumi/edizioni),5366,1599,1215,9.3
+[Early] Autori con >= 5 opere per genere,639,14,4727,1.11
+[Early] Top-15 autori = DOCUMENTI CANDIDATI,639,14,0,1.11
+[Late] Documenti nell'era,11404,3535,12611,19.76
+[Late] 1 opera = 1 file (dedup volumi/edizioni),10821,3535,583,18.75
+[Late] Autori con >= 5 opere per genere,242,10,10579,0.42
+[Late] Top-15 autori = DOCUMENTI CANDIDATI,242,10,0,0.42

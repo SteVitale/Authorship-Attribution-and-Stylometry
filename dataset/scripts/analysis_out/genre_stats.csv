@@ -1,0 +1,8 @@
+genre,docs,authors,% docs
+fiction,16580,3963,42.3
+poetry,1505,840,3.8
+drama,890,350,2.3
+nonfiction,7664,4546,19.5
+letters,411,337,1.0
+(multiple genres),858,542,2.2
+(no genre),11299,7600,28.8

@@ -31,12 +31,12 @@ class Config:
     model_name: str = "bert-base-cased"
     max_length: int = 512
     pooling: str = "mean"              # "mean" or "cls"
-    layers: tuple = (12,)                 # hidden layers averaged (0 = embeddings, 12 = last)
+    layers: tuple = (6,7,8,9)                 # hidden layers averaged (0 = embeddings, 12 = last)
     embed_batch_size: int = 16         # lower if you run out of GPU memory
     chunk_overlap: int = 0
 
     # --- Features ---
-    center_by_genre: bool = True       # subtract the mean embedding of each genre (no labels used)
+    center_by_genre: bool = False       # subtract the mean embedding of each genre (no labels used)
     scale_by_genre: bool = False       # also divide by the std of each genre (needs center_by_genre)
 
     # --- Training & early stopping (used in Lab; Exam uses fixed epochs from Lab) ---

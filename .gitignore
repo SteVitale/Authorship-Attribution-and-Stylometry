@@ -12,6 +12,9 @@ env/
 *.txt
 *.pt 
 *.pkl
+*.json
+*.png
+*.csv
 
 .DS_Store
 Thumbs.db

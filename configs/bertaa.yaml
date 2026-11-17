@@ -1,0 +1,18 @@
+max_length: 256
+encoder:
+  model_name: roberta-base
+  pooling: mean
+  output_layer: 9 # 12 is the complete bert model
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.1
+train:
+  batch_size: 16
+  epochs: 5
+  patience: 2
+  lr_lora: 2.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+svm:
+  kernel: linear
+  C_grid: [0.01, 0.1, 1, 10, 100]

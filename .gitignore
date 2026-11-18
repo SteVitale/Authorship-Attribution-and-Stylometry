@@ -15,6 +15,7 @@ env/
 *.json
 *.png
 *.csv
+*.pyc
 
 .DS_Store
 Thumbs.db

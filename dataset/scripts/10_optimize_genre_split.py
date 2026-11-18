@@ -7,6 +7,13 @@ its own quota: the minimum number of available documents per selected author.
 Run from this directory:
     python 10_optimize_genre_split.py
     python 10_optimize_genre_split.py --min-test 3 --min-val 2 --min-train 2
+    python 10_optimize_genre_split.py --chunk-words 1000
+    python 10_optimize_genre_split.py --chunk-words 1000 \\
+        --min-test-chunks 100 --min-val-chunks 30 --min-train-chunks 90
+
+Chunk-aware mode measures candidate Gutenberg texts for the author cohort in
+dataset_manifest.csv, caches them, and requires more balanced Training chunks
+per author than Test chunks. It ranks feasible assignments by Training size.
 """
 
 import argparse
@@ -22,6 +29,8 @@ from common import (
     GENRE_COLUMNS,
     add_genre_labels,
     add_work_id,
+    clean_gutenberg_text,
+    count_word_chunks,
     load_metadata,
     one_per_work,
     preprocess_metadata,
@@ -109,6 +118,97 @@ def evaluate_assignments(counts, min_test, min_val, min_train):
             "validation",
         ],
         ascending=[False, False, False, False, False, False, True, True],
+        ignore_index=True,
+    )
+
+
+def evaluate_chunk_assignments(
+    documents,
+    chunk_counts,
+    authors,
+    min_test,
+    min_val,
+    min_train,
+    min_test_chunks,
+    min_val_chunks,
+    min_train_chunks,
+):
+    """Rank genre assignments by balanced, complete chunks per author."""
+    data = documents[
+        documents["author"].isin(authors)
+        & documents["gutenberg_id"].astype(str).isin(chunk_counts)
+    ].copy()
+    data["chunk_count"] = data["gutenberg_id"].astype(str).map(chunk_counts).astype(int)
+    doc_counts = build_author_genre_counts(data)
+    chunk_table = (
+        data.groupby(["author", "genre"])["chunk_count"]
+        .sum()
+        .unstack(fill_value=0)
+        .reindex(index=authors, columns=GENRE_COLUMNS, fill_value=0)
+        .astype(int)
+    )
+
+    rows = []
+    for test_genre, val_genre in permutations(GENRE_COLUMNS, 2):
+        train_genres = [
+            genre for genre in GENRE_COLUMNS
+            if genre not in {test_genre, val_genre}
+        ]
+        qualified = doc_counts[
+            (doc_counts[test_genre] >= min_test)
+            & (doc_counts[val_genre] >= min_val)
+            & (doc_counts[train_genres].sum(axis=1) >= min_train)
+            & (chunk_table[test_genre] >= min_test_chunks)
+            & (chunk_table[val_genre] >= min_val_chunks)
+            & (chunk_table[train_genres].sum(axis=1) >= min_train_chunks)
+        ].index
+        all_authors_qualified = len(qualified) == len(authors)
+
+        if len(qualified):
+            test_quota = int(chunk_table.loc[qualified, test_genre].min())
+            val_quota = int(chunk_table.loc[qualified, val_genre].min())
+            train_quota = int(chunk_table.loc[qualified, train_genres].sum(axis=1).min())
+        else:
+            test_quota = val_quota = train_quota = 0
+
+        if not all_authors_qualified:
+            test_quota = val_quota = train_quota = 0
+        author_count = len(qualified)
+        rows.append(
+            {
+                "test": test_genre,
+                "validation": val_genre,
+                "training": ", ".join(train_genres),
+                "authors": author_count,
+                "all_target_authors_qualified": all_authors_qualified,
+                "test_chunks/author": test_quota,
+                "validation_chunks/author": val_quota,
+                "train_chunks/author": train_quota,
+                "training_exceeds_test": train_quota > test_quota,
+                "minimum_test_chunks": min_test_chunks,
+                "minimum_validation_chunks": min_val_chunks,
+                "minimum_train_chunks": min_train_chunks,
+                "test_chunks": author_count * test_quota,
+                "validation_chunks": author_count * val_quota,
+                "train_chunks": author_count * train_quota,
+                "total_balanced_chunks": author_count
+                * (test_quota + val_quota + train_quota),
+            }
+        )
+
+    return pd.DataFrame(rows).sort_values(
+        [
+            "all_target_authors_qualified",
+            "training_exceeds_test",
+            "train_chunks/author",
+            "total_balanced_chunks",
+            "test_chunks",
+            "validation_chunks",
+            "authors",
+            "test",
+            "validation",
+        ],
+        ascending=[False, False, False, False, False, False, False, True, True],
         ignore_index=True,
     )
 
@@ -219,6 +319,100 @@ def download_book(session, doc_id, destination):
     return False, "", "; ".join(errors)
 
 
+def measure_candidate_chunk_counts(
+    documents,
+    authors,
+    source_paths,
+    cache_dir,
+    chunk_words,
+):
+    """Measure all eligible works for a fixed author cohort; cache downloaded text."""
+    authors = set(authors)
+    candidates = documents[documents["author"].isin(authors)]
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    session = requests.Session()
+    session.headers.update(
+        {"User-Agent": "AuthorshipDatasetResearch/1.0 (Project Gutenberg text downloader)"}
+    )
+
+    measured = {}
+    rows = []
+    for row in candidates.itertuples(index=False):
+        book_id = str(row.gutenberg_id)
+        source_path = source_paths.get(book_id)
+        if source_path and source_path.is_file() and source_path.stat().st_size >= 500:
+            path = source_path
+            source = "existing"
+        else:
+            path = cache_dir / f"{book_id}.txt"
+            source = "cache"
+        error = ""
+
+        if not path.is_file() or path.stat().st_size < 500:
+            downloaded, source_url, error = download_book(session, book_id, path)
+            source = "downloaded" if downloaded else "unavailable"
+            time.sleep(0.15)
+        else:
+            source_url = ""
+
+        status = "measured"
+        words = chunks = 0
+        if source != "unavailable":
+            try:
+                text = clean_gutenberg_text(
+                    path.read_text(encoding="utf-8", errors="replace")
+                )
+                words = len(re.findall(r"\S+", text))
+                chunks = count_word_chunks(text, chunk_words)
+                measured[book_id] = chunks
+            except (OSError, UnicodeError, ValueError) as exc:
+                status = "rejected"
+                error = str(exc)
+        else:
+            status = "unavailable"
+
+        rows.append(
+            {
+                "author": row.author,
+                "genre": row.genre,
+                "gutenberg_id": book_id,
+                "title": row.title,
+                "source": source,
+                "source_url": source_url,
+                "status": status,
+                "words": words,
+                "chunks": chunks,
+                "local_path": str(path.resolve()) if status == "measured" else "",
+                "error": error,
+            }
+        )
+        print(
+            f"[{status.upper()}] {row.author} / {book_id}: "
+            f"{chunks} chunks" + (f" ({error})" if error else "")
+        )
+
+    report = pd.DataFrame(rows)
+    return measured, report
+
+
+def select_chunk_split_documents(documents, authors, best, chunk_counts):
+    """Keep all eligible works in their assigned genres for the cohort."""
+    test_genre = best["test"]
+    val_genre = best["validation"]
+    train_genres = [
+        genre for genre in GENRE_COLUMNS if genre not in {test_genre, val_genre}
+    ]
+    selected = documents[
+        documents["author"].isin(authors)
+        & documents["gutenberg_id"].astype(str).isin(chunk_counts)
+    ].copy()
+    selected["split"] = ""
+    selected.loc[selected["genre"].eq(test_genre), "split"] = "test"
+    selected.loc[selected["genre"].eq(val_genre), "split"] = "validation"
+    selected.loc[selected["genre"].isin(train_genres), "split"] = "train"
+    return selected[selected["split"].ne("")].copy()
+
+
 def download_selected_documents(selected, output_dir):
     """Download selected books and save a manifest of successes and failures."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -280,6 +474,7 @@ def download_selected_documents(selected, output_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     default_metadata = Path(__file__).resolve().parents[1] / "data" / "SPGC-metadata-raw.csv"
+    default_data_dir = Path(__file__).resolve().parents[1] / "data"
     parser.add_argument(
         "--metadata",
         type=Path,
@@ -310,6 +505,50 @@ def main():
         help="Download the books in the top-ranked configuration and write its manifest.",
     )
     parser.add_argument(
+        "--chunk-words",
+        type=int,
+        help=(
+            "Rank genre assignments by complete non-overlapping word chunks instead "
+            "of book counts. Requires the current dataset_manifest.csv to define "
+            "the author cohort."
+        ),
+    )
+    parser.add_argument(
+        "--min-test-chunks",
+        type=int,
+        default=1,
+        help="Minimum complete chunks per author in Test when using --chunk-words.",
+    )
+    parser.add_argument(
+        "--min-val-chunks",
+        type=int,
+        default=1,
+        help="Minimum complete chunks per author in Validation when using --chunk-words.",
+    )
+    parser.add_argument(
+        "--min-train-chunks",
+        type=int,
+        default=1,
+        help="Minimum combined complete chunks per author in Training with --chunk-words.",
+    )
+    parser.add_argument(
+        "--authors-manifest",
+        type=Path,
+        default=default_data_dir / "dataset_splits" / "dataset_manifest.csv",
+        help="Manifest defining the author cohort for --chunk-words.",
+    )
+    parser.add_argument(
+        "--length-cache",
+        type=Path,
+        default=default_data_dir / "chunk_length_cache",
+        help="Directory used to cache candidate texts for chunk measurement.",
+    )
+    parser.add_argument(
+        "--strict-chunk-lengths",
+        action="store_true",
+        help="Abort chunk-aware ranking if any candidate text could not be measured.",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path(__file__).resolve().parents[1] / "data" / "dataset_splits",
@@ -319,8 +558,125 @@ def main():
 
     if min(args.min_test, args.min_val, args.min_train) < 1:
         parser.error("all minimum thresholds must be at least 1")
+    if min(
+        args.min_test_chunks,
+        args.min_val_chunks,
+        args.min_train_chunks,
+    ) < 1:
+        parser.error("all chunk minimum thresholds must be at least 1")
+    if args.chunk_words is not None and args.chunk_words < 1:
+        parser.error("--chunk-words must be at least 1")
 
     documents = build_clean_documents(args.metadata)
+
+    if args.chunk_words is not None:
+        if not args.authors_manifest.is_file():
+            parser.error(
+                f"Author cohort manifest not found: {args.authors_manifest}"
+            )
+        author_manifest = pd.read_csv(args.authors_manifest, dtype=str).fillna("")
+        if not {"author", "local_path"}.issubset(author_manifest.columns):
+            parser.error(
+                "--authors-manifest must contain 'author' and 'local_path' columns"
+            )
+        authors = sorted(author_manifest["author"].unique())
+        if not authors:
+            parser.error("--authors-manifest contains no authors")
+
+        source_paths = {}
+        if "gutenberg_id" in author_manifest:
+            for row in author_manifest.itertuples(index=False):
+                path = Path(row.local_path)
+                if not path.is_absolute():
+                    path = args.authors_manifest.parent / path
+                source_paths[str(row.gutenberg_id).removeprefix("PG")] = path
+
+        measured_chunks, length_report = measure_candidate_chunk_counts(
+            documents,
+            authors,
+            source_paths,
+            args.length_cache,
+            args.chunk_words,
+        )
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        length_report_path = args.output_dir / "chunk_length_report.csv"
+        length_report.to_csv(length_report_path, index=False, encoding="utf-8-sig")
+        failed = length_report[length_report["status"].ne("measured")]
+        print(
+            f"\nMeasured {len(length_report) - len(failed)}/{len(length_report)} "
+            f"candidate books for {len(authors)} authors; "
+            f"{len(failed)} could not be measured."
+        )
+        print(f"Chunk length report: {length_report_path.resolve()}")
+        if args.strict_chunk_lengths and not failed.empty:
+            raise RuntimeError(
+                f"Strict chunk-length mode: {len(failed)} candidate books could "
+                f"not be measured. Review {length_report_path} and rerun."
+            )
+        if not failed.empty:
+            print(
+                "WARNING: assignments use only measured books; failed candidates "
+                "may change the ranking. Rerun to retry unavailable downloads."
+            )
+
+        results = evaluate_chunk_assignments(
+            documents,
+            measured_chunks,
+            authors,
+            min_test=args.min_test,
+            min_val=args.min_val,
+            min_train=args.min_train,
+            min_test_chunks=args.min_test_chunks,
+            min_val_chunks=args.min_val_chunks,
+            min_train_chunks=args.min_train_chunks,
+        )
+        print(
+            f"\nChunk-aware qualification for each of the {len(authors)} manifest "
+            f"authors: at least {args.min_test_chunks}/{args.min_val_chunks}/"
+            f"{args.min_train_chunks} chunks in Test/Validation/Training, plus "
+            f"{args.min_test}/{args.min_val}/{args.min_train} books respectively."
+        )
+        print(
+            f"Each book contributes floor(cleaned whitespace words / "
+            f"{args.chunk_words}) complete non-overlapping chunks."
+        )
+        print("\nGenre assignments ranked by balanced chunks:")
+        print(results.to_string(index=False))
+
+        valid = results[
+            results["all_target_authors_qualified"]
+            & results["training_exceeds_test"]
+        ]
+        if valid.empty or valid.iloc[0]["total_balanced_chunks"] == 0:
+            print(
+                "\nNo assignment gives every manifest author the configured "
+                "minimums with more Training chunks per author than Test chunks. "
+                "Lower the chunk minimums or use a different author cohort."
+            )
+            return
+
+        best = valid.iloc[0]
+        print(
+            "\nBest assignment (Training chunks/author > Test chunks/author): "
+            f"Test={best['test']} "
+            f"({best['test_chunks/author']} chunks/author), "
+            f"Validation={best['validation']} "
+            f"({best['validation_chunks/author']}), "
+            f"Training={best['training']} "
+            f"({best['train_chunks/author']}) | "
+            f"{int(best['total_balanced_chunks'])} balanced chunks total."
+        )
+        if args.download:
+            selected = select_chunk_split_documents(
+                documents, authors, best, measured_chunks
+            )
+            print(
+                f"\nDownloading {len(selected)} eligible books for "
+                f"{len(authors)} authors using the chunk-ranked assignment."
+            )
+            download_selected_documents(selected, args.output_dir)
+        return
+
     counts = build_author_genre_counts(documents)
     results = evaluate_assignments(
         counts,

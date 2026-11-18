@@ -46,6 +46,46 @@ GENRES = {
 GENRE_COLUMNS = list(GENRES)
 COLLECTION_PATTERN = r"complete works|collected|selected|anthology|works of"
 UNKNOWN_AUTHOR_PATTERN = r"\b(?:Various|Anonymous|Unknown)\b"
+GUTENBERG_START_MARKER = re.compile(
+    r"^\s*\*{0,3}\s*START\s+OF\s+(?:THE|THIS)\s+PROJECT\s+GUTENBERG\b",
+    re.IGNORECASE,
+)
+GUTENBERG_END_MARKER = re.compile(
+    r"^\s*(?:\*{0,3}\s*)?END\s+OF\s+(?:THE|THIS)\s+PROJECT\s+GUTENBERG\b"
+    r"|^\s*End\s+of\s+(?:the\s+)?Project\s+Gutenberg\s+EBook\b",
+    re.IGNORECASE,
+)
+
+
+def clean_gutenberg_text(text):
+    """Keep only the text between Project Gutenberg's wrapper markers."""
+    lines = text.lstrip("\ufeff").splitlines()
+    start = next(
+        (i for i, line in enumerate(lines) if GUTENBERG_START_MARKER.match(line)),
+        None,
+    )
+    if start is None:
+        raise ValueError("Project Gutenberg start marker not found")
+    end = next(
+        (
+            i for i in range(start + 1, len(lines))
+            if GUTENBERG_END_MARKER.match(lines[i])
+        ),
+        None,
+    )
+    if end is None:
+        raise ValueError("Project Gutenberg end marker not found after start marker")
+    cleaned = "\n".join(lines[start + 1 : end]).strip()
+    if not cleaned:
+        raise ValueError("No book text between Project Gutenberg markers")
+    return cleaned + "\n"
+
+
+def count_word_chunks(text, chunk_words):
+    """Count complete non-overlapping chunks using whitespace-separated words."""
+    if chunk_words < 1:
+        raise ValueError("chunk_words must be at least 1")
+    return len(re.findall(r"\S+", text)) // chunk_words
 
 
 def parse_metadata(value):

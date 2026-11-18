@@ -9,7 +9,7 @@ env/
 
 
 
-*.txt
+dataset/data/
 *.pt 
 *.pkl
 *.json

@@ -1,0 +1,1 @@
+- controllare l'euristica definire la "migliore" configurazione (es considerare doc-f1 o chunk-acc)

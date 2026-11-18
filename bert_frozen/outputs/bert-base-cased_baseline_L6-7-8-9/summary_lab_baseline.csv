@@ -1,4 +1,0 @@
-experiment,role,condition,epochs,doc_accuracy,doc_macro_f1,f1_ci_low,f1_ci_high
-lab_fiction_to_nonfiction,VL,baseline,6,0.9038461538461539,0.8965554947116292,0.8200911906689818,0.9448828454789552
-lab_nonfiction_to_fiction,VL,baseline,6,0.8445945945945946,0.8454905072630825,0.785604123329301,0.8919676592942559
-lab_ingenre_fiction_70_30,VL_INGENRE,baseline,6,1.0,1.0,1.0,1.0

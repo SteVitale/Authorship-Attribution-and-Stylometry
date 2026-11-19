@@ -20,6 +20,7 @@ def fit_eval(train_df, val_df, test_df, cfg, svm_ratio, save_dir):
 
     model = BertAAPipeline(cfg)
     model.fit(train_df, val_df)  # val: LoRA early stopping + head grid search (center / scale_by_genre / l2_normalize / C)
+    print("after bertAA pipeline training")
     model.save(save_dir)
 
     info = {

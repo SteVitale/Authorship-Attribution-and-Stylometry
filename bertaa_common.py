@@ -28,8 +28,8 @@ BERTAA_CFG = {
         "lora_dropout": 0.1,
     },
     "train": {
-        "batch_size": 16,
-        "epochs": 5,
+        "batch_size": 8,
+        "epochs": 2,
         "patience": 2,
         "lr_lora": 2e-4,
         "lr_head": 1e-3,

@@ -9,8 +9,11 @@ env/
 *.pkl
 .pytest_cache/
 *.txt
-*.csv
+
 .DS_Store
 Thumbs.db
 *.png
 *.npz
+
+dataset/data/
+dataset/plot/

@@ -105,6 +105,18 @@ def parse_metadata(value):
     return []
 
 
+def is_english_only(value):
+    """Return whether metadata lists only English language codes."""
+    languages = parse_metadata(value)
+    if not languages:
+        return False
+    return all(
+        str(language).strip().lower().replace("_", "-").split("-", 1)[0]
+        in {"en", "eng"}
+        for language in languages
+    )
+
+
 def normalize_title(title):
     """Normalize a title for approximate duplicate detection/search."""
     title = str(title).split("\n")[0].lower()
@@ -158,7 +170,7 @@ def preprocess_metadata(raw_df, verbose=True):
     df["downloads"] = pd.to_numeric(df["downloads"], errors="coerce").fillna(0)
 
     df = df[
-        df["lang"].apply(lambda languages: languages == ["en"])
+        df["lang"].apply(is_english_only)
         & df["type"].eq("Text")
         & df["author"].notna()
         & df["title"].notna()

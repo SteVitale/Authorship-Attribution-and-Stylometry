@@ -8,12 +8,17 @@ Run from this directory:
     python 10_optimize_genre_split.py
     python 10_optimize_genre_split.py --min-test 3 --min-val 2 --min-train 2
     python 10_optimize_genre_split.py --chunk-words 1000
+    python 10_optimize_genre_split.py --chunk-words 1000 --max-authors 20
+    python 10_optimize_genre_split.py --chunk-words 1000 \\
+        --min-authors 10 --max-authors 20
+    python 10_optimize_genre_split.py --chunk-words 1000 --max-authors 20 \\
+        --author-source catalog
     python 10_optimize_genre_split.py --chunk-words 1000 \\
         --min-test-chunks 100 --min-val-chunks 30 --min-train-chunks 90
 
-Chunk-aware mode measures candidate Gutenberg texts for the author cohort in
-dataset_manifest.csv, caches them, and requires more balanced Training chunks
-per author than Test chunks. It ranks feasible assignments by Training size.
+Chunk-aware mode measures candidate Gutenberg texts for authors from a selected
+cohort source, caches them, and ranks assignments by balanced Training chunks,
+then combined Test and Validation chunks. Use --max-authors to cap the cohort.
 """
 
 import argparse
@@ -132,8 +137,10 @@ def evaluate_chunk_assignments(
     min_test_chunks,
     min_val_chunks,
     min_train_chunks,
+    max_authors=None,
+    min_authors=1,
 ):
-    """Rank genre assignments by balanced, complete chunks per author."""
+    """Rank assignments by the balanced chunks retained in each split."""
     data = documents[
         documents["author"].isin(authors)
         & documents["gutenberg_id"].astype(str).isin(chunk_counts)
@@ -154,43 +161,118 @@ def evaluate_chunk_assignments(
             genre for genre in GENRE_COLUMNS
             if genre not in {test_genre, val_genre}
         ]
-        qualified = doc_counts[
+        qualified_index = doc_counts[
             (doc_counts[test_genre] >= min_test)
             & (doc_counts[val_genre] >= min_val)
             & (doc_counts[train_genres].sum(axis=1) >= min_train)
-            & (chunk_table[test_genre] >= min_test_chunks)
-            & (chunk_table[val_genre] >= min_val_chunks)
-            & (chunk_table[train_genres].sum(axis=1) >= min_train_chunks)
+            & (chunk_table[test_genre] >= max(1, min_test_chunks))
+            & (chunk_table[val_genre] >= max(1, min_val_chunks))
+            & (
+                chunk_table[train_genres].sum(axis=1)
+                >= max(1, min_train_chunks)
+            )
         ].index
-        all_authors_qualified = len(qualified) == len(authors)
 
-        if len(qualified):
+        if max_authors is None:
+            cohorts = (
+                [qualified_index]
+                if len(qualified_index) == len(authors)
+                and len(qualified_index) >= min_authors
+                else []
+            )
+        else:
+            author_ranking = pd.DataFrame(index=qualified_index)
+            author_ranking["train"] = chunk_table.loc[
+                qualified_index, train_genres
+            ].sum(axis=1)
+            author_ranking["test"] = chunk_table.loc[qualified_index, test_genre]
+            author_ranking["validation"] = chunk_table.loc[
+                qualified_index, val_genre
+            ]
+            author_ranking["test_val"] = (
+                author_ranking["test"] + author_ranking["validation"]
+            )
+            author_ranking = author_ranking.sort_values(
+                ["train", "test_val", "test", "validation"],
+                ascending=[False, False, False, False],
+                kind="stable",
+            )
+            cohorts = [
+                author_ranking.head(size).index
+                for size in range(
+                    min_authors, min(max_authors, len(author_ranking)) + 1
+                )
+            ]
+
+        candidates = []
+        for qualified in cohorts:
             test_quota = int(chunk_table.loc[qualified, test_genre].min())
             val_quota = int(chunk_table.loc[qualified, val_genre].min())
-            train_quota = int(chunk_table.loc[qualified, train_genres].sum(axis=1).min())
-        else:
-            test_quota = val_quota = train_quota = 0
+            train_quota = int(
+                chunk_table.loc[qualified, train_genres].sum(axis=1).min()
+            )
+            if min(test_quota, val_quota, train_quota) < 1:
+                continue
+            author_count = len(qualified)
+            candidates.append(
+                {
+                    "authors": author_count,
+                    "_selected_authors": list(qualified),
+                    "test_chunks/author": test_quota,
+                    "validation_chunks/author": val_quota,
+                    "train_chunks/author": train_quota,
+                    "test_chunks": author_count * test_quota,
+                    "validation_chunks": author_count * val_quota,
+                    "test_val_chunks": author_count * (test_quota + val_quota),
+                    "train_chunks": author_count * train_quota,
+                }
+            )
 
-        if not all_authors_qualified:
-            test_quota = val_quota = train_quota = 0
-        author_count = len(qualified)
+        candidate = max(
+            candidates,
+            key=lambda item: (
+                item["train_chunks"],
+                item["test_chunks"] + item["validation_chunks"],
+                item["authors"],
+                item["test_chunks"],
+                item["validation_chunks"],
+            ),
+            default=None,
+        )
+        if candidate is None:
+            candidate = {
+                "authors": 0,
+                "_selected_authors": [],
+                "test_chunks/author": 0,
+                "validation_chunks/author": 0,
+                "train_chunks/author": 0,
+                "test_chunks": 0,
+                "validation_chunks": 0,
+                "test_val_chunks": 0,
+                "train_chunks": 0,
+            }
+        author_count = candidate["authors"]
+        test_quota = candidate["test_chunks/author"]
+        val_quota = candidate["validation_chunks/author"]
+        train_quota = candidate["train_chunks/author"]
         rows.append(
             {
                 "test": test_genre,
                 "validation": val_genre,
                 "training": ", ".join(train_genres),
                 "authors": author_count,
-                "all_target_authors_qualified": all_authors_qualified,
+                "cohort_available": author_count > 0,
+                "_selected_authors": candidate["_selected_authors"],
                 "test_chunks/author": test_quota,
                 "validation_chunks/author": val_quota,
                 "train_chunks/author": train_quota,
-                "training_exceeds_test": train_quota > test_quota,
                 "minimum_test_chunks": min_test_chunks,
                 "minimum_validation_chunks": min_val_chunks,
                 "minimum_train_chunks": min_train_chunks,
-                "test_chunks": author_count * test_quota,
-                "validation_chunks": author_count * val_quota,
-                "train_chunks": author_count * train_quota,
+                "test_chunks": candidate["test_chunks"],
+                "validation_chunks": candidate["validation_chunks"],
+                "test_val_chunks": candidate["test_val_chunks"],
+                "train_chunks": candidate["train_chunks"],
                 "total_balanced_chunks": author_count
                 * (test_quota + val_quota + train_quota),
             }
@@ -198,17 +280,15 @@ def evaluate_chunk_assignments(
 
     return pd.DataFrame(rows).sort_values(
         [
-            "all_target_authors_qualified",
-            "training_exceeds_test",
-            "train_chunks/author",
-            "total_balanced_chunks",
+            "train_chunks",
+            "test_val_chunks",
             "test_chunks",
             "validation_chunks",
             "authors",
             "test",
             "validation",
         ],
-        ascending=[False, False, False, False, False, False, False, True, True],
+        ascending=[False, False, False, False, False, True, True],
         ignore_index=True,
     )
 
@@ -509,33 +589,67 @@ def main():
         type=int,
         help=(
             "Rank genre assignments by complete non-overlapping word chunks instead "
-            "of book counts. Requires the current dataset_manifest.csv to define "
-            "the author cohort."
+            "of book counts."
         ),
     )
     parser.add_argument(
         "--min-test-chunks",
         type=int,
-        default=1,
-        help="Minimum complete chunks per author in Test when using --chunk-words.",
+        default=0,
+        help=(
+            "Additional minimum complete chunks per author in Test; at least one "
+            "is always required (default: no additional minimum)."
+        ),
     )
     parser.add_argument(
         "--min-val-chunks",
         type=int,
-        default=1,
-        help="Minimum complete chunks per author in Validation when using --chunk-words.",
+        default=0,
+        help=(
+            "Additional minimum complete chunks per author in Validation; at least "
+            "one is always required (default: no additional minimum)."
+        ),
     )
     parser.add_argument(
         "--min-train-chunks",
         type=int,
+        default=0,
+        help=(
+            "Additional minimum combined complete chunks per author in Training; "
+            "at least one is always required (default: no additional minimum)."
+        ),
+    )
+    parser.add_argument(
+        "--max-authors",
+        type=int,
+        help=(
+            "Maximum author cohort size for --chunk-words. The selected authors "
+            "maximize Training chunks first, then Test and Validation chunks."
+        ),
+    )
+    parser.add_argument(
+        "--min-authors",
+        type=int,
         default=1,
-        help="Minimum combined complete chunks per author in Training with --chunk-words.",
+        help=(
+            "Minimum author cohort size for --chunk-words (default: 1). "
+            "With --max-authors, only cohort sizes within that range are ranked."
+        ),
+    )
+    parser.add_argument(
+        "--author-source",
+        choices=("manifest", "catalog"),
+        default="manifest",
+        help=(
+            "Candidate authors for --chunk-words: current authors manifest "
+            "(default) or all authors with classified metadata."
+        ),
     )
     parser.add_argument(
         "--authors-manifest",
         type=Path,
         default=default_data_dir / "dataset_splits" / "dataset_manifest.csv",
-        help="Manifest defining the author cohort for --chunk-words.",
+        help="Manifest defining the author cohort/cache paths for --chunk-words.",
     )
     parser.add_argument(
         "--length-cache",
@@ -562,30 +676,55 @@ def main():
         args.min_test_chunks,
         args.min_val_chunks,
         args.min_train_chunks,
-    ) < 1:
-        parser.error("all chunk minimum thresholds must be at least 1")
+    ) < 0:
+        parser.error("chunk minimum thresholds cannot be negative")
     if args.chunk_words is not None and args.chunk_words < 1:
         parser.error("--chunk-words must be at least 1")
+    if args.max_authors is not None and args.max_authors < 1:
+        parser.error("--max-authors must be at least 1")
+    if args.min_authors < 1:
+        parser.error("--min-authors must be at least 1")
+    if args.max_authors is not None and args.min_authors > args.max_authors:
+        parser.error("--min-authors cannot be greater than --max-authors")
+    if args.min_authors > 1 and args.chunk_words is None:
+        parser.error("--min-authors requires --chunk-words")
+    if args.max_authors is not None and args.chunk_words is None:
+        parser.error("--max-authors requires --chunk-words")
+    if args.author_source != "manifest" and args.chunk_words is None:
+        parser.error("--author-source requires --chunk-words")
 
     documents = build_clean_documents(args.metadata)
 
     if args.chunk_words is not None:
-        if not args.authors_manifest.is_file():
+        author_manifest = pd.DataFrame()
+        if args.authors_manifest.is_file():
+            author_manifest = pd.read_csv(
+                args.authors_manifest, dtype=str
+            ).fillna("")
+            if not {"author", "local_path"}.issubset(author_manifest.columns):
+                parser.error(
+                    "--authors-manifest must contain 'author' and 'local_path' "
+                    "columns"
+                )
+        elif args.author_source == "manifest":
             parser.error(
                 f"Author cohort manifest not found: {args.authors_manifest}"
             )
-        author_manifest = pd.read_csv(args.authors_manifest, dtype=str).fillna("")
-        if not {"author", "local_path"}.issubset(author_manifest.columns):
-            parser.error(
-                "--authors-manifest must contain 'author' and 'local_path' columns"
-            )
-        authors = sorted(author_manifest["author"].unique())
+
+        if args.author_source == "manifest":
+            authors = sorted(author_manifest["author"].unique())
+            cohort_description = "manifest"
+        else:
+            authors = sorted(build_author_genre_counts(documents).index)
+            cohort_description = "metadata catalog"
         if not authors:
-            parser.error("--authors-manifest contains no authors")
+            parser.error(f"No authors found in the selected {cohort_description}")
 
         source_paths = {}
-        if "gutenberg_id" in author_manifest:
+        if not author_manifest.empty and "gutenberg_id" in author_manifest:
             for row in author_manifest.itertuples(index=False):
+                if not row.local_path:
+                    continue
                 path = Path(row.local_path)
                 if not path.is_absolute():
                     path = args.authors_manifest.parent / path
@@ -629,10 +768,16 @@ def main():
             min_test_chunks=args.min_test_chunks,
             min_val_chunks=args.min_val_chunks,
             min_train_chunks=args.min_train_chunks,
+            max_authors=args.max_authors,
+            min_authors=args.min_authors,
         )
         print(
-            f"\nChunk-aware qualification for each of the {len(authors)} manifest "
-            f"authors: at least {args.min_test_chunks}/{args.min_val_chunks}/"
+            f"\nChunk-aware search among {len(authors)} {cohort_description} "
+            f"authors; cohort size {args.min_authors} to "
+            f"{args.max_authors or len(authors)} authors. "
+            f"Additional chunk thresholds (one chunk per split is always "
+            f"required): {args.min_test_chunks}/"
+            f"{args.min_val_chunks}/"
             f"{args.min_train_chunks} chunks in Test/Validation/Training, plus "
             f"{args.min_test}/{args.min_val}/{args.min_train} books respectively."
         )
@@ -641,23 +786,35 @@ def main():
             f"{args.chunk_words}) complete non-overlapping chunks."
         )
         print("\nGenre assignments ranked by balanced chunks:")
-        print(results.to_string(index=False))
+        display_columns = {
+            "test": "Test",
+            "validation": "Val",
+            "authors": "Auth",
+            "test_chunks/author": "T/A",
+            "validation_chunks/author": "V/A",
+            "train_chunks/author": "Tr/A",
+            "test_chunks": "T tot",
+            "validation_chunks": "V tot",
+            "train_chunks": "Tr tot",
+        }
+        print(
+            results[list(display_columns)]
+            .rename(columns=display_columns)
+            .to_string(index=False)
+        )
 
-        valid = results[
-            results["all_target_authors_qualified"]
-            & results["training_exceeds_test"]
-        ]
-        if valid.empty or valid.iloc[0]["total_balanced_chunks"] == 0:
+        valid = results[results["cohort_available"]]
+        if valid.empty:
             print(
-                "\nNo assignment gives every manifest author the configured "
-                "minimums with more Training chunks per author than Test chunks. "
-                "Lower the chunk minimums or use a different author cohort."
+                "\nNo assignment produced at least one balanced chunk per author "
+                "in Test, Validation, and Training. Lower the book/chunk "
+                "thresholds or use another author source."
             )
             return
 
         best = valid.iloc[0]
         print(
-            "\nBest assignment (Training chunks/author > Test chunks/author): "
+            "\nBest assignment (training-first balanced chunk totals): "
             f"Test={best['test']} "
             f"({best['test_chunks/author']} chunks/author), "
             f"Validation={best['validation']} "
@@ -667,14 +824,19 @@ def main():
             f"{int(best['total_balanced_chunks'])} balanced chunks total."
         )
         if args.download:
+            selected_authors = best["_selected_authors"]
             selected = select_chunk_split_documents(
-                documents, authors, best, measured_chunks
+                documents, selected_authors, best, measured_chunks
             )
             print(
                 f"\nDownloading {len(selected)} eligible books for "
-                f"{len(authors)} authors using the chunk-ranked assignment."
+                f"{len(selected_authors)} authors using the chunk-ranked assignment."
             )
             download_selected_documents(selected, args.output_dir)
+            print(
+                "\nTo make the next chunked dataset match the ranked balanced "
+                "chunk totals exactly, run 11_clean_chunk_balance.py --no-augment."
+            )
         return
 
     counts = build_author_genre_counts(documents)

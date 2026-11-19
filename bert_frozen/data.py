@@ -61,12 +61,19 @@ def remove_author_name(text: str, folder: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# 2. Content masking with spaCy (proper nouns, named entities, numbers -> [MASK])
+# 2. Text transformations: spaCy masking and punctuation stripping
 # --------------------------------------------------------------------------
+# mask_mode = "none"    text unchanged
+# mask_mode = "ner"     named entities, proper nouns, numbers -> [MASK]
+# mask_mode = "content" "ner" + every open-class word that is not a stop word
+#                       (NOUN, VERB, ADJ, ADV) -> [NOUN], [VERB], [ADJ], [ADV].
+#                       Function words (also auxiliaries, "not", "very") and punctuation survive.
 MASK_ENT_LABELS = {
     "PERSON", "GPE", "LOC", "ORG", "NORP", "FAC", "EVENT", "WORK_OF_ART", "LAW", "PRODUCT",
     "DATE", "TIME", "CARDINAL", "ORDINAL", "QUANTITY", "MONEY", "PERCENT",
 }
+CONTENT_POS = {"NOUN", "VERB", "ADJ", "ADV"}
+MASK_MODES = ("none", "ner", "content")
 
 
 def _split_text(text: str, limit: int) -> list:
@@ -86,33 +93,37 @@ def _split_text(text: str, limit: int) -> list:
     return pieces
 
 
-def _mask_piece(text: str, doc, token: str) -> str:
-    """Replace named entities and PROPN/NUM tokens of a spaCy Doc with `token`."""
-    spans = [(e.start_char, e.end_char) for e in doc.ents if e.label_ in MASK_ENT_LABELS]
-    spans += [(t.idx, t.idx + len(t.text)) for t in doc if t.pos_ in ("PROPN", "NUM") and t.text != "I"]
-    if not spans:
-        return text
+def _mask_doc(doc, mode: str, token: str) -> str:
+    """Rebuild the text of a spaCy Doc with the replacements required by `mode` ("ner" or "content").
 
-    spans.sort()
-    merged = [spans[0]]                                       # merge overlapping spans
-    for s, e in spans[1:]:
-        if s <= merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+    spaCy tokens cover the whole text (whitespace included), so untouched tokens give back
+    the original characters exactly.
+    """
+    ent_tokens = set()
+    for e in doc.ents:
+        if e.label_ in MASK_ENT_LABELS:
+            ent_tokens.update(range(e.start, e.end))
+
+    out = []
+    for t in doc:
+        if t.i in ent_tokens or (t.pos_ in ("PROPN", "NUM") and t.text != "I"):
+            new = token
+        elif mode == "content" and t.pos_ in CONTENT_POS and not t.is_stop:
+            new = f"[{t.pos_}]"
         else:
-            merged.append((s, e))
+            out.append(t.text_with_ws)
+            continue
+        out.append(new + t.whitespace_)
 
-    out, last = [], 0
-    for s, e in merged:
-        out += [text[last:s], token]
-        last = e
-    out.append(text[last:])
-    masked = "".join(out)
     esc = re.escape(token)
-    return re.sub(rf"{esc}(?:\s+{esc})+", token, masked)      # "[MASK] [MASK]" -> "[MASK]"
+    return re.sub(rf"{esc}(?:\s+{esc})+", token, "".join(out))   # "[MASK] [MASK]" -> "[MASK]"
 
 
-def mask_texts(texts: list, token: str, piece_chars: int = 100_000) -> list:
-    """Mask a list of documents with spaCy (slow: run once, the result is cached)."""
+def mask_texts(texts: list, modes: list, token: str, piece_chars: int = 100_000) -> dict:
+    """Mask documents with spaCy in ALL the requested modes with a single (slow) spaCy pass.
+
+    Returns {mode: list of masked texts}.
+    """
     import spacy
     nlp = spacy.load("en_core_web_sm", disable=["parser", "lemmatizer"])   # only tagger + NER needed
 
@@ -122,13 +133,29 @@ def mask_texts(texts: list, token: str, piece_chars: int = 100_000) -> list:
             pieces.append(piece)
             owner.append(i)
 
-    out = [[] for _ in texts]
-    print(f"[spaCy] masking {len(texts)} documents in {len(pieces)} pieces...")
+    out = {mode: [[] for _ in texts] for mode in modes}
+    print(f"[spaCy] masking {len(texts)} documents in {len(pieces)} pieces (modes: {', '.join(modes)})...")
     for k, (piece, doc) in enumerate(zip(pieces, nlp.pipe(pieces, batch_size=4))):
-        out[owner[k]].append(_mask_piece(piece, doc, token))
+        for mode in modes:
+            out[mode][owner[k]].append(_mask_doc(doc, mode, token))
         if (k + 1) % 200 == 0:
             print(f"  [spaCy] {k + 1}/{len(pieces)}")
-    return ["".join(parts) for parts in out]
+    return {mode: ["".join(parts) for parts in lists] for mode, lists in out.items()}
+
+
+# Placeholders such as [MASK] or [NOUN] must survive punctuation stripping.
+# Apostrophes are deleted ("don't" -> "dont"), every other punctuation mark becomes a space.
+_PUNCT = re.compile(r"\[[A-Z]+\]|['’‘`]|[^\w\s]|_")
+
+
+def strip_punctuation(text: str) -> str:
+    """Remove all punctuation (also Gutenberg's _italics_ underscores), keeping [PLACEHOLDERS]."""
+    def repl(m):
+        s = m.group(0)
+        if len(s) > 1:
+            return s                                          # placeholder
+        return "" if s in "'’‘`" else " "
+    return _PUNCT.sub(repl, text)
 
 
 # --------------------------------------------------------------------------
@@ -140,7 +167,7 @@ def safe_author_directory(author) -> str:
     return name or "unknown_author"
 
 
-def read_documents(cfg, mask: bool) -> pd.DataFrame:
+def read_documents(cfg, mask_mode: str = "none") -> pd.DataFrame:
     """Read all documents of the dataset_splits folder (TR + VL + TS together).
 
     Expected layout (written by `10_optimize_genre_split.py --download`):
@@ -148,8 +175,11 @@ def read_documents(cfg, mask: bool) -> pd.DataFrame:
         <split_dir>/<split>/<author>/<id>.txt   split is "train", "validation" or "test"
 
     The manifest is the only place where the genre of a document is stored.
-    Documents whose download failed are skipped.
+    Documents whose download failed are skipped. Punctuation stripping is NOT done here
+    (it is applied in embed.py, after masking, because spaCy needs the punctuation).
     """
+    if mask_mode not in MASK_MODES:
+        raise ValueError(f"mask_mode must be one of {MASK_MODES}, got '{mask_mode}'")
     root = Path(cfg.split_dir)
     manifest_path = root / "dataset_manifest.csv"
     if not manifest_path.exists():
@@ -174,16 +204,24 @@ def read_documents(cfg, mask: bool) -> pd.DataFrame:
         raise FileNotFoundError(f"No documents found in {root}")
 
     df = pd.DataFrame(rows).sort_values(["split", "author", "doc_id"]).reset_index(drop=True)
+    if mask_mode == "none":
+        return df
 
-    # Optional masking (cached: spaCy is slow)
-    if mask:
-        key = hashlib.md5("|".join(f"{d}:{len(t)}" for d, t in zip(df.doc_id, df.text)).encode()).hexdigest()[:8]
-        cache = Path(cfg.cache_dir) / f"masked_{root.name}_{key}.pkl"
-        if cache.exists():
-            print(f"[spaCy] loaded cached masked texts: {cache}")
-            df = pd.read_pickle(cache)
-        else:
-            df["text"] = mask_texts(df.text.tolist(), cfg.mask_token)
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            df.to_pickle(cache)
-    return df
+    # spaCy masking is slow: one pass produces every mask mode of the grid, one cache file per mode
+    key = hashlib.md5("|".join(f"{d}:{len(t)}" for d, t in zip(df.doc_id, df.text)).encode()).hexdigest()[:8]
+
+    def cache_path(mode):
+        return Path(cfg.cache_dir) / f"masked_{mode}_{root.name}_{key}.pkl"
+
+    if cache_path(mask_mode).exists():
+        print(f"[spaCy] loaded cached masked texts: {cache_path(mask_mode)}")
+        return pd.read_pickle(cache_path(mask_mode))
+
+    wanted = {m for m in cfg.grid["mask_mode"] if m != "none" and not cache_path(m).exists()} | {mask_mode}
+    masked = mask_texts(df.text.tolist(), sorted(wanted), cfg.mask_token)
+    cache_path(mask_mode).parent.mkdir(parents=True, exist_ok=True)
+    for mode, texts in masked.items():
+        out = df.copy()
+        out["text"] = texts
+        out.to_pickle(cache_path(mode))
+    return pd.read_pickle(cache_path(mask_mode))

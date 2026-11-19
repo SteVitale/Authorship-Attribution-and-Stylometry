@@ -16,6 +16,7 @@ dataset/data/
 *.png
 *.csv
 *.pyc
+*.npz
 
 .DS_Store
 Thumbs.db

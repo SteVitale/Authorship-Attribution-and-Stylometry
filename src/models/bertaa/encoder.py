@@ -3,7 +3,9 @@ from transformers import AutoTokenizer, AutoModel
 from peft import LoraConfig, get_peft_model # to add lora to an existing model
 
 class Encoder(nn.Module):
-    def __init__(self, num_authors, model_name="roberta-base", pooling="mean", output_layer=9, # output layer is 1-indexed (start from 1 up to 12)
+    # [CHANGED] 'output_layer' (one layer) replaced by 'layers': the 1-indexed layers whose hidden states are AVERAGED. This implements the research-space parameter 'layer_group' ("last" / "middle", see LAYER_GROUPS in search_space.py).
+    # [CHANGED] default model_name aligned with BERTAA_CFG (bert-base-cased); the value actually used always comes from the config.
+    def __init__(self, num_authors, model_name="bert-base-cased", pooling="mean", layers=(10, 11, 12), # layers are 1-indexed (start from 1 up to 12)
                  lora_r=8, lora_alpha=16, lora_dropout=0.1):
         """
         Initialization function for the BertAA encoder using LoRA.
@@ -12,28 +14,31 @@ class Encoder(nn.Module):
         super().__init__()
         assert pooling in ("mean", "cls")
         
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name) # from words to ids
-        base = AutoModel.from_pretrained(model_name, add_pooling_layer=False) # from ids to vectors
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name) # from words to ids
+        base = AutoModel.from_pretrained(model_name, add_pooling_layer=False) # from ids to vectors (avoid pooling done from the model, we do it manually)
 
         n_total = base.config.num_hidden_layers
-        if output_layer < 1 or output_layer > n_total:
-            raise ValueError(f"[ERR] output layer must be in range [1, {n_total}]")
-        self.output_layer = output_layer
-        base.encoder.layer = base.encoder.layer[:output_layer]
-        base.config.num_hidden_layers = self.output_layer
-        self.embedding_dim = base.config.hidden_size # only 1 output: the output layer
+        # [CHANGED] validate the whole list of layers instead of a single output_layer
+        self.layers = sorted(set(int(l) for l in layers))
+        if self.layers[0] < 1 or self.layers[-1] > n_total:
+            raise ValueError(f"[ERR] layers must be in range [1, {n_total}]")
+        last = self.layers[-1]
+        # [CHANGED] truncate the model after the LAST layer of the group (e.g. group [5,6,7,8] -> 8-layer model): layers above are never used, so they are not computed
+        base.encoder.layer = base.encoder.layer[:last]
+        base.config.num_hidden_layers = last
+        self.embedding_dim = base.config.hidden_size # [CHANGED] still 768: the layers of the group are averaged, not concatenated
 
-        lora_config = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout, target_modules=["query", "value"])
-        self.encoder = get_peft_model(base, lora_config) # returns the partially-frozen model
+        lora_config = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout, target_modules=["query", "value"]) # only change query and value matrices, not keys
+        self.encoder = get_peft_model(base, lora_config) # returns the partially-frozen model
         self.pooling = pooling
-        self.classifier = nn.Sequential(nn.Dropout(0.1), nn.Linear(self.embedding_dim, num_authors)) # dropout followed by linear classifier layer with num_authors outputs
+        self.classifier = nn.Sequential(nn.Dropout(0.1), nn.Linear(self.embedding_dim, num_authors)) # dropout followed by linear classifier layer with num_authors outputs
 
     def _pool(self, h, mask):
         if self.pooling == "cls":
             return h[:, 0] # in case cls token is present (classification on that token)
         # for mean pooling...
         m = mask.unsqueeze(-1).to(h.dtype) # shape: [batch, length, 1]
-        return (h*m).sum(1) / m.sum(1).clamp(min=1) # avoids division by zero using clamping in case a row is all padding. also remove padding elements from row according to mask m
+        return (h*m).sum(1) / m.sum(1).clamp(min=1) # avoids division by zero using clamping in case a row is all padding. also remove padding elements from row according to mask m
         # result vector has shape [batch, 768] (an embedding for each chunk)
 
 
@@ -41,14 +46,17 @@ class Encoder(nn.Module):
         """
         Function to get the embedding from the input ids to vectors.
         """
-        out = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state # shape: [batch, length, 768]. attention_mask says which tokens are real and which padding
-        return self._pool(out.last_hidden_state, attention_mask)
+        # [CHANGED] ask the model for the output of every layer (output_hidden_states=True) and average the selected ones
+        out = self.encoder(input_ids=input_ids, attention_mask=attention_mask, output_hidden_states=True)
+        hs = out.hidden_states # tuple: hs[0] = embedding layer output, hs[k] = output of transformer layer k (1-indexed)
+        h = torch.stack([hs[l] for l in self.layers]).mean(0) # [CHANGED] shape: [batch, length, 768], mean over the layers of the group
+        return self._pool(h, attention_mask)
 
     def forward(self, input_ids, attention_mask):
         """
         Forward pass (encode + classify).
         """
-        return self.classifier(self.embed(input_ids, attention_mask)) # returns cross entropy
+        return self.classifier(self.embed(input_ids, attention_mask)) # returns logits
 
     def trainable_state(self):
         """

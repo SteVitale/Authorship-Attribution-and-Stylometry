@@ -1,69 +1,85 @@
 import joblib
 import numpy as np
-from sklearn.metrics import f1_score
+from sklearn.metrics import balanced_accuracy_score # [CHANGED] was f1_score: C is now selected by macro accuracy (balanced accuracy), like train.py of the stylometric models
 from sklearn.svm import LinearSVC, SVC
 from sklearn.preprocessing import StandardScaler
 
 class SVMHead:
-    def __init__(self, kernel="linear", C_grid=(0.01, 0.1, 1, 10, 100), class_weight="balanced", max_iter=10000, seed=42):
+    # [CHANGED] new 'standardize' flag (default False): the research space has no StandardScaler, and with l2_normalize a scaler would partially undo the unit norm. Before, the scaler was always applied.
+    # [CHANGED] default C_grid aligned with the research space: [0.01, 0.1, 1]
+    def __init__(self, kernel="linear", C_grid=(0.01, 0.1, 1), class_weight="balanced", standardize=False, max_iter=10000, seed=42):
         self.kernel = kernel
         self.C_grid = list(C_grid)
         self.class_weight = class_weight
+        self.standardize = standardize
         self.max_iter = max_iter
         self.seed = seed
         self.scaler = None
         self.clf = None
         self.best_C = None
-        self.val_f1 = None
+        self.val_score = None # [CHANGED] renamed from val_f1: it now stores the validation macro accuracy
+        self.history = []     # [NEW] list of (C, validation macro accuracy), used to build the head-grid table
 
     def _make(self, C):
         """
         Function to create the classifier. LinearSVC for linear kernels, SVC standard for non linear kernels.
         """
         if self.kernel == "linear":
-            return LinearSVC(C=C, class_weight=self.class_weight, dual="auto", max_iter=self.max_iter, random_state=self.seed)
-        return SVC(C=C, kernel=self.kernel, gamma="scale", class_weight=self.class_weight, decision_function_shape="ovr")
+            return LinearSVC(C=C, class_weight=self.class_weight, dual="auto", # chooses automatically to solve the primal or dual problem
+                             max_iter=self.max_iter, random_state=self.seed)
+        return SVC(C=C, kernel=self.kernel, gamma="scale", class_weight=self.class_weight, decision_function_shape="ovr") # one vs rest formulation
+
+    def _prep(self, X):
+        """
+        [NEW] Applies the scaler only when standardize=True, otherwise returns X untouched.
+        """
+        return self.scaler.transform(X) if self.scaler is not None else X
 
     def fit(self, X, y, X_val=None, y_val=None):
         """
         Function to train the SVM.
         """
-        self.scaler = StandardScaler().fit(X)
-        X_scaled = self.scaler.transform(X)
+        self.scaler = StandardScaler().fit(X) if self.standardize else None # [CHANGED] scaler is optional now
+        X_scaled = self._prep(X)
+        self.history = []
         if X_val is None:
-            self.best_C = self.C_grid[len(self.C_grid) // 2] # in case no validation set is present, use the C in the middle of the grid
+            self.best_C = self.C_grid[len(self.C_grid) // 2] # in case no validation set is present, use the C in the middle of the grid
             self.clf = self._make(self.best_C).fit(X_scaled, y)
             return self
-        X_valid_scaled = self.scaler.transform(X_val)
-        best = (-1.0, None, None) # (macro-f1, C value, classifier) triple
+        X_valid_scaled = self._prep(X_val)
+        best = (-1.0, None, None) # (macro accuracy, C value, classifier) triple
         for C in self.C_grid:
             clf = self._make(C).fit(X_scaled, y)
-            f1 = f1_score(y_val, clf.predict(X_valid_scaled), average="macro")
-            print(f"[VALIDATION] [SVM] C={C:<8} val macro-F1 = {f1:.4f}")
-            if f1 > best[0]:
-                best = (f1, C, clf) # in case of better macro-f1, update the best triple
-        self.val_f1, self.best_C, self.clf = best
+            score = balanced_accuracy_score(y_val, clf.predict(X_valid_scaled)) # [CHANGED] macro accuracy instead of macro-F1
+            self.history.append((C, score)) # [NEW]
+            print(f"[VALIDATION] [SVM] C={C:<8} val macro-acc = {score:.4f}")
+            if score > best[0]:
+                best = (score, C, clf) # in case of better macro accuracy, update the best triple
+        self.val_score, self.best_C, self.clf = best
         return self
 
     def decision_function(self, X):
-        return self.clf.decision_function(self.scaler.transform(X))
+        return self.clf.decision_function(self._prep(X)) # [CHANGED] uses _prep
 
     def predict(self, X):
-        return self.clf.predict(self.scaler.transform(X))
+        return self.clf.predict(self._prep(X)) # [CHANGED] uses _prep
 
     def save(self, path):
         joblib.dump({
             "scaler": self.scaler,
             "clf": self.clf,
             "best_C": self.best_C,
-            "val_f1": self.val_f1,
+            "val_score": self.val_score, # [CHANGED] was val_f1
+            "history": self.history,     # [NEW]
+            "standardize": self.standardize, # [NEW]
             "kernel": self.kernel
         }, path)
 
     @classmethod
     def load(cls, path):
         d = joblib.load(path)
-        obj = cls(kernel=d["kernel"])
+        obj = cls(kernel=d["kernel"], standardize=d["standardize"]) # [CHANGED] restores the standardize flag
         obj.scaler, obj.clf = d["scaler"], d["clf"]
-        obj.best_C, obj.val_f1 = d["best_C"], d["val_f1"]
+        obj.best_C, obj.val_score = d["best_C"], d["val_score"] # [CHANGED] val_f1 -> val_score
+        obj.history = d["history"] # [NEW]
         return obj

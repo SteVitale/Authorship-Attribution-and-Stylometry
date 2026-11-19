@@ -1,8 +1,17 @@
 """Functions shared by train_bertaa.py, test_bertaa.py, and smoke_test_bertaa.py."""
+from __future__ import annotations
 import copy
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from typing import Union
+from sklearn.model_selection import train_test_split # [GEMINI] Added for self-contained book-level/chunk-level in-genre dataset splitting
+
+BUNDLE_ROOT = Path(__file__).resolve().parent
+if str(BUNDLE_ROOT) not in sys.path:
+    sys.path.insert(0, str(BUNDLE_ROOT))
+
 from search_space import LAYER_GROUPS, HEAD_SPACE, C_GRID # [NEW] research space shared with the frozen-BERT + SVM model
 
 DATASET_PATH = Path("data/processed/dataset_chunks.csv") # legacy single dataset (kept as fallback, see load_dataset)
@@ -81,21 +90,23 @@ def run_name(base: str, cfg: dict) -> str:
     return f"{base}_{s['mask_mode']}_c{s['chunk_size']}_{s['layer_group']}_{cfg['svm']['kernel']}"
 
 
-def models_dir(smoke: bool) -> Path:
-    return Path("models") / "bertaa_runs" / ("smoke" if smoke else "full")
+
+def models_dir(smoke: bool, base_dir: str | Path = ".") -> Path:
+    return Path(base_dir) / "models" / "bertaa_runs" / ("smoke" if smoke else "full")
 
 
-def results_dir(smoke: bool) -> Path:
-    return Path("results") / "smoke" if smoke else Path("results")
+def results_dir(smoke: bool, base_dir: str | Path = ".") -> Path:
+    root = Path(base_dir) / "results"
+    return root / "smoke" if smoke else root
 
 
 # ---------- DATA ----------
-def dataset_path(mask_mode: str, chunk_size: int) -> Path:
+def dataset_path(mask_mode: str, chunk_size: int, data_dir: str | Path = "data/processed") -> Path:
     """
     [NEW] One chunked dataset per (mask_mode, chunk_size). strip_punct is always False, so it is not part of the name.
     TODO: align the file naming with the colleague's dataset script.
     """
-    return Path(f"data/processed/dataset_chunks_{mask_mode}_{chunk_size}.csv")
+    return Path(data_dir) / f"dataset_chunks_{mask_mode}_{chunk_size}.csv"
 
 
 # [FIX] books default 1 -> 2: with 1 book per author and genre, add_subsplit cannot split by book and falls back to chunks (leakage), which made the "LoRA and SVM books are disjoint" smoke check fail. Two fiction books give 1 book for LoRA and 1 for the SVM.
@@ -122,16 +133,79 @@ def subsample_smoke(df, n_authors=3, books=2, chunks=4, seed=42) -> pd.DataFrame
 
 
 # [CHANGED] now loads the dataset variant of the requested (mask_mode, chunk_size)
-def load_dataset(smoke: bool = False, mask_mode: str = "none", chunk_size: int = 256) -> pd.DataFrame:
-    path = dataset_path(mask_mode, chunk_size)
+def load_dataset(smoke: bool = False, mask_mode: str = "none", chunk_size: int = 256, data_dir: str | Path = "data/processed") -> pd.DataFrame:
+    path = dataset_path(mask_mode, chunk_size, data_dir=data_dir)
+    fallback_path = Path(data_dir) / "dataset_chunks.csv"
     if not path.exists():
-        if mask_mode == "none" and DATASET_PATH.exists(): # [NEW] fallback so the old single dataset still works for the unmasked variant
+        if mask_mode == "none" and fallback_path.exists(): # [NEW] fallback so the old single dataset still works for the unmasked variant
+            print(f"[WARN] {path} not found: using the legacy {fallback_path} (assumed unmasked, chunk_size={chunk_size}). Check that it matches!")
+            path = fallback_path
+        elif mask_mode == "none" and DATASET_PATH.exists():
             print(f"[WARN] {path} not found: using the legacy {DATASET_PATH} (assumed unmasked, chunk_size={chunk_size}). Check that it matches!")
             path = DATASET_PATH
         else:
             raise FileNotFoundError(f"Dataset not found in {path}. Build the (mask_mode={mask_mode}, chunk_size={chunk_size}) variant first.")
     df = pd.read_csv(path).dropna(subset=["text"])
     return subsample_smoke(df) if smoke else df
+
+
+def split_in_genre_dataset(
+    genre_df: pd.DataFrame,
+    val_ratio: float = 0.2,
+    test_ratio: float = 0.2,
+    random_state: int = 42,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str]]:
+    """
+    Performs a book-level (doc_id) train/val/test split per author within a single genre, falling back to chunk-level splitting when fewer than 3 books exist.
+    """
+    rng = np.random.RandomState(random_state)
+    train_parts, val_parts, test_parts = [], [], []
+    warnings = []
+
+    for author_id, author_df in genre_df.groupby("target"):
+        books = author_df["doc_id"].unique()
+        n_books = len(books)
+
+        if n_books >= 3:
+            # book-level split to prevent intra-book leakage across train, validation, and test sets
+            shuffled_books = rng.permutation(books)
+            n_test = max(1, round(n_books * test_ratio))
+            n_val = max(1, round(n_books * val_ratio))
+
+            if n_test + n_val >= n_books:
+                n_test, n_val = 1, 1
+
+            test_books = set(shuffled_books[:n_test])
+            val_books = set(shuffled_books[n_test : n_test + n_val])
+            train_books = set(shuffled_books[n_test + n_val :])
+
+            train_parts.append(author_df[author_df["doc_id"].isin(train_books)])
+            val_parts.append(author_df[author_df["doc_id"].isin(val_books)])
+            test_parts.append(author_df[author_df["doc_id"].isin(test_books)])
+        else:
+            warnings.append(
+                f"Author {author_id}: only {n_books} books available -> fallback split on chunks."
+            )
+            tr, tmp = train_test_split(
+                author_df,
+                test_size=(val_ratio + test_ratio),
+                random_state=random_state,
+            )
+            va, te = train_test_split(
+                tmp,
+                test_size=test_ratio / (val_ratio + test_ratio),
+                random_state=random_state,
+            )
+            train_parts.append(tr)
+            val_parts.append(va)
+            test_parts.append(te)
+
+    return (
+        pd.concat(train_parts, ignore_index=True),
+        pd.concat(val_parts, ignore_index=True),
+        pd.concat(test_parts, ignore_index=True),
+        warnings,
+    )
 
 
 def add_subsplit(train_df: pd.DataFrame, svm_ratio: float, seed: int = 42):
@@ -185,7 +259,7 @@ def check_no_leakage(**splits) -> list[str]:
 
 
 def format_eval_block(label: str, m: dict) -> str:
-    s = f"--- {label} (chunk: {m['n_samples']}) ---\nMACRO ACCURACY (chunk): {m['macro_accuracy']:.4f}\n"
+    s = f"--- {label} (chunk: {m['n_samples']}) ---MACRO ACCURACY (chunk): {m['macro_accuracy']:.4f}"
     if "book_macro_accuracy" in m:
-        s += f"MACRO ACCURACY (book, {m['n_books']} books): {m['book_macro_accuracy']:.4f}\n"
-    return s + "\n" + m["classification_report"] + "\n"
+        s += f"MACRO ACCURACY (book, {m['n_books']} books): {m['book_macro_accuracy']:.4f}"
+    return s + "" + m["classification_report"] + ""

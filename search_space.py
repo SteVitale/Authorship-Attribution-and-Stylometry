@@ -1,16 +1,17 @@
-"""[NEW FILE] Research space shared with the frozen-BERT + SVM model. Keep it aligned with the colleague's.
+"""
+Research space shared with the frozen-BERT + SVM model. Keep it aligned with the colleague's.
 
 Levels (cost for BertAA):
   - data + encoder level (mask_mode, strip_punct, chunk_size, layer_group): ONE LoRA fine-tuning per combination
   - head level (center, scale_by_genre, l2_normalize, C): grid over embeddings computed once (cheap)
 """
-from src.models.bertaa.features import iter_head_configs # re-exported: valid (center, scale_by_genre, l2_normalize) combinations
 from itertools import product
+from src.models.bertaa.features import iter_head_configs # re-exported: valid (center, scale_by_genre, l2_normalize) combinations
 
-# Layer groups (1-indexed layers, averaged). TODO: replace with EXACTLY the colleague's layer_groups.
+# Layer groups (1-indexed layers, averaged). TODO: replace with the same groups as stefano.
 LAYER_GROUPS = {
-    "last": [10, 11, 12],      # <-- PLACEHOLDER
-    "middle": [5, 6, 7, 8],    # <-- PLACEHOLDER
+    "last": [10, 11, 12],
+    "middle": [5, 6, 7, 8],
 }
 
 ENCODER_SPACE = {

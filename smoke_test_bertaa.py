@@ -3,8 +3,11 @@ Quick checks (CPU, few minutes) to verify that the BertAA pipeline functions cor
 
 Usage:  python smoke_test_bertaa.py
 """
+from __future__ import annotations
+import argparse
 import sys
 import tempfile
+from pathlib import Path
 import numpy as np
 from bertaa_common import add_subsplit, check_no_leakage, get_cfg, load_dataset
 from src.models.bertaa.features import build_features, iter_head_configs # [NEW]
@@ -20,13 +23,14 @@ def check(name, ok, detail=""):
     print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail}")
 
 
-def main():
+def main(data_dir: str | Path = "data/processed", checkpoint_dir: str | Path | None = None, exit_on_finish: bool = True):
     """
     Main function to execute the smoke test suite.
     """
+    results.clear()
     cfg = get_cfg(smoke=True)
-    df = load_dataset(smoke=True)
-    print(df.groupby("genre").agg(chunk=("text", "size"), libri=("doc_id", "nunique"), autori=("target", "nunique")), "\n")
+    df = load_dataset(smoke=True, data_dir=data_dir)
+    print(df.groupby("genre").agg(chunk=("text", "size"), libri=("doc_id", "nunique"), autori=("target", "nunique")))
 
     train_df, val_df, test_df = (df[df["genre"] == g] for g in ("fiction", "nonfiction", "drama"))
     train_df, _ = add_subsplit(train_df, svm_ratio=0.3)
@@ -68,15 +72,26 @@ def main():
     print(f"       (informative) test macro acc chunk={m['macro_accuracy']:.2f} book={m['book_macro_accuracy']:.2f}, random baseline={1 / k:.2f}")
 
     # 3. saving and reloading checks (including SVMHead parameters and scaler state)
-    with tempfile.TemporaryDirectory() as tmp:
-        model.save(tmp)
-        loaded = BertAAPipeline.load(tmp)
+    if checkpoint_dir is not None:
+        save_path = Path(checkpoint_dir)
+        model.save(save_path)
+        loaded = BertAAPipeline.load(save_path)
         check("save/load: identical scores", np.allclose(scores, loaded.predict_scores(val_df), atol=1e-3))
         check("save/load: identical author mapping", loaded.author2id == model.author2id)
         check("save/load: SVMHead metadata preserved",
               loaded.svm.best_C == model.svm.best_C and loaded.svm.kernel == model.svm.kernel)
         check("save/load: head combination and grid preserved", # [NEW]
               loaded.head_params == model.head_params and len(loaded.head_rows) == len(model.head_rows))
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            model.save(tmp)
+            loaded = BertAAPipeline.load(tmp)
+            check("save/load: identical scores", np.allclose(scores, loaded.predict_scores(val_df), atol=1e-3))
+            check("save/load: identical author mapping", loaded.author2id == model.author2id)
+            check("save/load: SVMHead metadata preserved",
+                  loaded.svm.best_C == model.svm.best_C and loaded.svm.kernel == model.svm.kernel)
+            check("save/load: head combination and grid preserved", # [NEW]
+                  loaded.head_params == model.head_params and len(loaded.head_rows) == len(model.head_rows))
 
     # 4. learning capability check (overfitting on a tiny subset)
     tiny = train_df.groupby("target").head(8).drop(columns=["subsplit"]).reset_index(drop=True)
@@ -87,9 +102,15 @@ def main():
     acc = om.evaluate(tiny)["macro_accuracy"]
     check("overfit on 8 chunks per author", acc >= 0.8, f"(macro acc {acc:.2f})")
 
-    print(f"\n{sum(results)}/{len(results)} checks passed successfully")
-    sys.exit(0 if all(results) else 1)
+    print(f"{sum(results)}/{len(results)} checks passed successfully")
+    if exit_on_finish:
+        sys.exit(0 if all(results) else 1)
+    return all(results)
 
 
 if __name__ == "__main__":
-    main()
+    p = argparse.ArgumentParser(description="Smoke test for BertAA pipeline")
+    p.add_argument("--data_dir", type=str, default="data/processed", help="Directory containing dataset_chunks_*.csv files.")
+    p.add_argument("--checkpoint_dir", type=str, default=None, help="Optional persistent directory to save/load the smoke checkpoint instead of a temp dir.")
+    args = p.parse_args()
+    main(data_dir=args.data_dir, checkpoint_dir=args.checkpoint_dir, exit_on_finish=True)

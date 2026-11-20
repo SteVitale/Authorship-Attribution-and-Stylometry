@@ -14,7 +14,8 @@ def normalize_by_genre(x: np.ndarray, chunk_doc: np.ndarray, doc_genres: np.ndar
     z-score     (scale=True):  (x - mean_genre) / std_genre      (per dimension)
 
     No author label is used, so it is legitimate also on the evaluation genre. Every genre
-    belongs to exactly one split, so statistics never mix documents of different splits.
+    should belong to exactly one split (run.describe warns otherwise), so statistics never
+    mix documents of different splits.
     """
     x = x.copy()
     genre = doc_genres[chunk_doc]
@@ -29,14 +30,14 @@ def normalize_by_genre(x: np.ndarray, chunk_doc: np.ndarray, doc_genres: np.ndar
 def make_features(cfg, docs, p: dict):
     """Chunk embeddings of all documents for the feature-level hyperparameters in `p`.
 
-    Uses: mask_mode, strip_punct, chunk_size, pooling, layer_group, center, scale_by_genre.
+    Uses: mask_mode, chunk_size, pooling, layer_group, center, scale_by_genre.
     `docs` must be the documents read with the same mask_mode. (l2_normalize is applied inside
     the classifier pipeline, after the standardization: see run.make_classifier.)
     """
     if p["scale_by_genre"] and not p["center"]:
         raise ValueError("scale_by_genre requires center=True")
     x, chunk_doc = get_embeddings(cfg, docs, p["chunk_size"], p["mask_mode"],
-                                  p["strip_punct"], p["pooling"], p["layer_group"])
+                                  p["pooling"], p["layer_group"])
     if p["center"]:
         x = normalize_by_genre(x, chunk_doc, docs.genre.to_numpy(), p["scale_by_genre"])
     return x, chunk_doc

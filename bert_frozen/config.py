@@ -1,23 +1,26 @@
 """All settings of the pipeline in one place."""
+import itertools
 from dataclasses import dataclass, field
 
 MASK_MODES = ("none", "ner", "content")
 POOLINGS = ("mean", "cls")
+SPLITS = ("train", "validation", "test")
+# Placeholders written by make_masked_dataset.py: [MASK] in the `ner` version, the others in `content`
+PLACEHOLDER_TAGS = ("MASK", "NOUN", "PROPN", "VERB", "ADJ", "ADV", "NUM")
 
-# Every hyperparameter of the search. The order matters: the first seven define the FEATURES
+# Every hyperparameter of the search. The order matters: the first six define the FEATURES
 # (they change the chunk matrix X), the last two only change the classifier.
-FEATURE_KEYS = ("mask_mode", "strip_punct", "chunk_size", "pooling", "layer_group", "center", "scale_by_genre")
+FEATURE_KEYS = ("mask_mode", "chunk_size", "pooling", "layer_group", "center", "scale_by_genre")
 PARAM_KEYS = FEATURE_KEYS + ("l2_normalize", "C")
 
 
 @dataclass
 class Config:
     # --- Data ---------------------------------------------------------------
-    # Folder produced by `10_optimize_genre_split.py --download`:
-    #   <split_dir>/dataset_manifest.csv
-    #   <split_dir>/{train,validation,test}/<author>/<gutenberg_id>.txt
-    split_dir: str = "../dataset/data/dataset_splits"
-    mask_token: str = "[MASK]"
+    # Root of the PRE-MASKED datasets (already cleaned and masked, nothing is done to the text here):
+    #   <masked_root>/<mask_mode>/dataset_manifest.csv      mask_mode in {none, ner, content}
+    #   <masked_root>/<mask_mode>/{train,validation,test}/<author>/<gutenberg_id>.txt
+    masked_root: str = "../dataset/data/masked_dataset"
 
     # Splits used to train the FINAL model evaluated on the test set.
     #   ("train",)              -> TR only (simple, the model never sees VL)
@@ -31,13 +34,18 @@ class Config:
     # extracted in the SAME forward pass and cached together, so `layer_group` costs nothing.
     layer_groups: dict = field(default_factory=lambda: {"middle": (6, 9), "last": (10, 12)})
 
+    # Placeholders are tokenized as EXACTLY ONE token each, in every mask_mode, so that `ner` and `content`
+    # use the chunk budget in the same way. ALL of them (also [MASK]) become plain words, so `ner` and
+    # `content` are treated identically; each word must be a single token of the encoder's vocabulary
+    # (checked at start-up). "MASK": None would use the encoder's special mask token instead.
+    placeholder_words: dict = field(default_factory=lambda: {
+        "MASK": "mask", "NOUN": "noun", "PROPN": "name", "VERB": "verb", "ADJ": "quality", "ADV": "manner", "NUM": "number"})
+
     # --- Hyperparameters explored by `python run.py search` (TR -> VL) --------
     grid: dict = field(default_factory=lambda: {
-        # BERT-level: each (mask_mode, strip_punct, chunk_size) is one encoder run (cached);
-        # one run produces every pooling of the grid
-        "mask_mode": ["none", "ner", "content"],  # none | ner: entities/proper nouns/numbers -> [MASK]
-                                                  # | content: ner + open-class words -> [NOUN] [VERB] ...
-        "strip_punct": [False],             # [False, True] to also test: remove punctuation before tokenizing
+        # BERT-level: each (mask_mode, chunk_size) is one encoder run (cached);
+        # one run produces every pooling and every layer group
+        "mask_mode": ["none", "ner", "content"],  # which pre-masked dataset is read
         "chunk_size": [256, 510],           # tokens per chunk (max 510 for BERT)
         "pooling": ["mean", "cls"],         # mean of the text tokens | embedding of the [CLS] token
         "layer_group": ["last", "middle"],  # which BERT layers are averaged (see layer_groups)
@@ -54,7 +62,7 @@ class Config:
     # McNemar tests compare the resulting conditions with the baseline.
     condition_axes: tuple = ("mask_mode", "center", "layer_group")
     baseline: dict = field(default_factory=lambda: {
-        "mask_mode": "none", "strip_punct": False, "pooling": "mean", "layer_group": "last",
+        "mask_mode": "none", "pooling": "mean", "layer_group": "last",
         "center": False, "scale_by_genre": False, "l2_normalize": False,
     })
 
@@ -63,7 +71,7 @@ class Config:
     svm_max_iter: int = 2000
 
     seed: int = 42
-    cache_dir: str = "cache"            # embeddings and masked texts are cached here
+    cache_dir: str = "cache"            # embeddings are cached here
     output_dir: str = "outputs"         # results are written here
 
     def __post_init__(self):
@@ -81,6 +89,17 @@ class Config:
         bad = set(self.grid["layer_group"]) - set(self.layer_groups)
         if bad:
             raise ValueError(f"layer_group {bad} not defined in layer_groups")
+        if set(self.placeholder_words) != set(PLACEHOLDER_TAGS):
+            raise ValueError(f"placeholder_words keys must be exactly {PLACEHOLDER_TAGS}")
+        words = [w for w in self.placeholder_words.values() if w is not None]
+        if len(set(words)) != len(words):
+            raise ValueError("placeholder_words must map every placeholder to a DIFFERENT word")
+        if any(w is None for t, w in self.placeholder_words.items() if t != "MASK"):
+            raise ValueError("only \"MASK\" can be None (= the encoder's special mask token)")
+        if any(not 1 <= int(c) <= 510 for c in self.grid["chunk_size"]):
+            raise ValueError("chunk_size must be between 1 and 510 (BERT limit of 512 minus [CLS]/[SEP])")
+        if any(float(c) <= 0 for c in self.grid["C"]):
+            raise ValueError("C must be > 0")
         for axis in self.condition_axes:
             if axis not in PARAM_KEYS:
                 raise ValueError(f"condition axis '{axis}' is not a hyperparameter")
@@ -93,7 +112,6 @@ class Config:
         Order: the FEATURE_KEYS vary slowest, so consecutive points share the same X matrix.
         `scale_by_genre` without `center` is not a valid transformation and is skipped.
         """
-        import itertools
         for values in itertools.product(*(self.grid[k] for k in PARAM_KEYS)):
             point = dict(zip(PARAM_KEYS, values))
             if point["scale_by_genre"] and not point["center"]:

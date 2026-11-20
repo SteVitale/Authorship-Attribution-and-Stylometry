@@ -28,6 +28,8 @@ def evaluate(clf, x, chunk_doc, doc_authors):
 
     # Document level: mean decision score over the chunks of each document
     scores = clf.decision_function(x)
+    if scores.ndim == 1:                                      # binary problem: one score per chunk
+        scores = np.column_stack([-scores, scores])
     docs, inverse = np.unique(chunk_doc, return_inverse=True)
     sums = np.zeros((len(docs), scores.shape[1]))
     np.add.at(sums, inverse, scores)

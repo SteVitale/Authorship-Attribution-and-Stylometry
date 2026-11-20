@@ -1,0 +1,170 @@
+{
+  "cfg": {
+    "masked_root": "../dataset/data/masked_dataset",
+    "final_train_splits": [
+      "train"
+    ],
+    "model_name": "bert-base-cased",
+    "embed_batch_size": 4,
+    "layer_groups": {
+      "middle": [
+        6,
+        9
+      ],
+      "last": [
+        10,
+        12
+      ]
+    },
+    "placeholder_words": {
+      "MASK": "mask",
+      "NOUN": "noun",
+      "PROPN": "name",
+      "VERB": "verb",
+      "ADJ": "quality",
+      "ADV": "manner",
+      "NUM": "number"
+    },
+    "grid": {
+      "mask_mode": [
+        "none"
+      ],
+      "chunk_size": [
+        32
+      ],
+      "pooling": [
+        "mean"
+      ],
+      "layer_group": [
+        "last"
+      ],
+      "center": [
+        false,
+        true
+      ],
+      "scale_by_genre": [
+        false
+      ],
+      "l2_normalize": [
+        false,
+        true
+      ],
+      "C": [
+        0.1,
+        1.0
+      ]
+    },
+    "condition_axes": [
+      "mask_mode",
+      "center",
+      "layer_group"
+    ],
+    "baseline": {
+      "mask_mode": "none",
+      "pooling": "mean",
+      "layer_group": "last",
+      "center": false,
+      "scale_by_genre": false,
+      "l2_normalize": false
+    },
+    "svm_tol": 0.001,
+    "svm_max_iter": 2000,
+    "seed": 42,
+    "cache_dir": "cache",
+    "output_dir": "outputs",
+    "label_col": "target",
+    "doc_col": "doc_id",
+    "genre_col": "genre",
+    "subsplit_col": "subsplit",
+    "mask_mode": "none",
+    "chunk_size": 32,
+    "pooling": "mean",
+    "layer_group": "last",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.1,
+    "lora_target_modules": [
+      "query",
+      "value"
+    ],
+    "classifier_dropout": 0.1,
+    "train_batch_size": 2,
+    "epochs": 1,
+    "patience": 1,
+    "lr_lora": 0.0002,
+    "lr_head": 0.001,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "svm_kernel": "linear",
+    "svm_class_weight": "balanced",
+    "svm_standardize": false
+  },
+  "author2id": {
+    "101": 0,
+    "202": 1,
+    "303": 2
+  },
+  "head_params": {
+    "center": false,
+    "scale_by_genre": false,
+    "l2_normalize": false
+  },
+  "head_rows": [
+    {
+      "center": false,
+      "scale_by_genre": false,
+      "l2_normalize": false,
+      "C": 0.1,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": false,
+      "scale_by_genre": false,
+      "l2_normalize": false,
+      "C": 1.0,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": false,
+      "scale_by_genre": false,
+      "l2_normalize": true,
+      "C": 0.1,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": false,
+      "scale_by_genre": false,
+      "l2_normalize": true,
+      "C": 1.0,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": true,
+      "scale_by_genre": false,
+      "l2_normalize": false,
+      "C": 0.1,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": true,
+      "scale_by_genre": false,
+      "l2_normalize": false,
+      "C": 1.0,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": true,
+      "scale_by_genre": false,
+      "l2_normalize": true,
+      "C": 0.1,
+      "val_macro_acc": 1.0
+    },
+    {
+      "center": true,
+      "scale_by_genre": false,
+      "l2_normalize": true,
+      "C": 1.0,
+      "val_macro_acc": 1.0
+    }
+  ]
+}

@@ -6,7 +6,8 @@ class Encoder(nn.Module):
     # [CHANGED] 'output_layer' (one layer) replaced by 'layers': the 1-indexed layers whose hidden states are AVERAGED. This implements the research-space parameter 'layer_group' ("last" / "middle", see LAYER_GROUPS in search_space.py).
     # [CHANGED] default model_name aligned with BERTAA_CFG (bert-base-cased); the value actually used always comes from the config.
     def __init__(self, num_authors, model_name="bert-base-cased", pooling="mean", layers=(10, 11, 12), # layers are 1-indexed (start from 1 up to 12)
-                 lora_r=8, lora_alpha=16, lora_dropout=0.1):
+                 lora_r=8, lora_alpha=16, lora_dropout=0.1,
+                 target_modules=("query", "value"), classifier_dropout=0.1): # [GEMINI] Added configurable target_modules and classifier_dropout
         """
         Initialization function for the BertAA encoder using LoRA.
         """
@@ -28,10 +29,10 @@ class Encoder(nn.Module):
         base.config.num_hidden_layers = last
         self.embedding_dim = base.config.hidden_size # [CHANGED] still 768: the layers of the group are averaged, not concatenated
 
-        lora_config = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout, target_modules=["query", "value"]) # only change query and value matrices, not keys
+        lora_config = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout, target_modules=list(target_modules)) # only change query and value matrices, not keys
         self.encoder = get_peft_model(base, lora_config) # returns the partially-frozen model
         self.pooling = pooling
-        self.classifier = nn.Sequential(nn.Dropout(0.1), nn.Linear(self.embedding_dim, num_authors)) # dropout followed by linear classifier layer with num_authors outputs
+        self.classifier = nn.Sequential(nn.Dropout(classifier_dropout), nn.Linear(self.embedding_dim, num_authors)) # dropout followed by linear classifier layer with num_authors outputs
 
     def _pool(self, h, mask):
         if self.pooling == "cls":

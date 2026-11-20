@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from config import MASK_MODES
+from bert.src.config.config import MASK_MODES
 
 REQUIRED_COLUMNS = ("split", "author", "genre", "gutenberg_id")
 

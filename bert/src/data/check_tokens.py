@@ -8,7 +8,7 @@ import sys
 
 from transformers import AutoTokenizer
 
-from config import Config
+from bert.src.config.config import Config
 
 # Alternatives proposed when a word is split (only the ones that really are a single token are printed)
 CANDIDATES = {

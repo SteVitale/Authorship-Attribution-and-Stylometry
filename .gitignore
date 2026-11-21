@@ -7,8 +7,6 @@ venv/
 env/
 .pytest_cache/
 
-
-
 dataset/
 *.pt 
 *.pkl
@@ -17,6 +15,7 @@ dataset/
 *.csv
 *.pyc
 *.npz
-
+*.rar
+*.joblib
 .DS_Store
 Thumbs.db

@@ -2,6 +2,11 @@
 import itertools
 from dataclasses import dataclass, field
 
+from pathlib import Path
+
+_BERT_DIR = Path(__file__).resolve().parents[2]   # .../bert
+_REPO_ROOT = _BERT_DIR.parent                      # .../Authorship-Attribution-and-Stylometry
+
 MASK_MODES = ("none", "ner", "content")
 POOLINGS = ("mean", "cls")
 SPLITS = ("train", "validation", "test")
@@ -20,7 +25,7 @@ class Config:
     # Root of the PRE-MASKED datasets (already cleaned and masked, nothing is done to the text here):
     #   <masked_root>/<mask_mode>/dataset_manifest.csv      mask_mode in {none, ner, content}
     #   <masked_root>/<mask_mode>/{train,validation,test}/<author>/<gutenberg_id>.txt
-    masked_root: str = "../dataset/data/masked_dataset"
+    masked_root: str = str(_REPO_ROOT / "dataset/masked_dataset")
 
     # Splits used to train the FINAL model evaluated on the test set.
     #   ("train",)              -> TR only (simple, the model never sees VL)
@@ -29,7 +34,7 @@ class Config:
 
     # --- Frozen encoder (never tuned) ----------------------------------------
     model_name: str = "bert-base-cased"
-    embed_batch_size: int = 16          # lower it if the GPU runs out of memory
+    embed_batch_size: int = 64          # lower it if the GPU runs out of memory
     # Layer groups (inclusive, 1 = first transformer layer, 12 = last). Every group is
     # extracted in the SAME forward pass and cached together, so `layer_group` costs nothing.
     layer_groups: dict = field(default_factory=lambda: {"middle": (6, 9), "last": (10, 12)})
@@ -70,9 +75,12 @@ class Config:
     svm_tol: float = 1e-3               # LinearSVC stopping tolerance (sklearn default: 1e-4)
     svm_max_iter: int = 2000
 
+    # Worker processes for the SVM search and the final fits. 0 = automatic (limited by CPUs and free RAM)
+    n_jobs: int = 0
+
     seed: int = 42
-    cache_dir: str = "cache"            # embeddings are cached here
-    output_dir: str = "outputs"         # results are written here
+    cache_dir: str = str(_BERT_DIR / "frozen_cache")
+    output_dir: str = str(_BERT_DIR / "frozen_outputs")
 
     def __post_init__(self):
         if set(self.grid) != set(PARAM_KEYS):

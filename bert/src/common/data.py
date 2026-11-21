@@ -1,39 +1,46 @@
-"""Load the PRE-MASKED datasets: <masked_root>/{none,ner,content}/.
+"""Read the PRE-MASKED datasets: <masked_root>/<folder of the mask mode>/...
 
-The texts are already cleaned (Gutenberg boilerplate, author name) and masked, so they are read as they are.
-Result: a DataFrame with one row per document and columns
-    doc_id, split, author, genre, text
+The texts are already cleaned and masked: here they are only read. No dependency on Config or on the model.
+
+    <masked_root>/<mask_mode>/dataset_manifest.csv          columns: split, author, genre, gutenberg_id, [status]
+    <masked_root>/<mask_mode>/<split>/<author>/<id>.txt
+
+Result: a DataFrame with one row per document and columns  doc_id, split, author, genre, text
 """
 import re
 from pathlib import Path
 
 import pandas as pd
 
-from config import MASK_MODES
+MASK_MODES = ("none", "ner", "content")
+SPLITS = ("train", "validation", "test")
+
+# The ONLY place where a mask_mode is tied to its folder on disk.
+MASK_MODE_DIRS = {"none": "none", "ner": "ner", "content": "content"}
 
 REQUIRED_COLUMNS = ("split", "author", "genre", "gutenberg_id")
 
 
+def mask_mode_root(masked_root, mask_mode: str) -> Path:
+    """Folder of the dataset masked with `mask_mode`."""
+    if mask_mode not in MASK_MODE_DIRS:
+        raise ValueError(f"mask_mode must be one of {MASK_MODES}, got '{mask_mode}'")
+    return Path(masked_root) / MASK_MODE_DIRS[mask_mode]
+
+
 def safe_author_directory(author) -> str:
-    """Same rule used by the dataset script to turn an author name into a folder name."""
+    """Same rule as the script that built the dataset: author name -> folder name."""
     name = re.sub(r'[<>:"/\\|?*]', "_", str(author)).strip().rstrip(".")
     return name or "unknown_author"
 
 
-def list_documents(cfg, mask_mode: str, verbose: bool = True) -> pd.DataFrame:
-    """Documents of <masked_root>/<mask_mode>/ described by its manifest, WITHOUT reading the texts.
+def list_documents(masked_root, mask_mode: str, verbose: bool = True) -> pd.DataFrame:
+    """Documents described by the manifest, WITHOUT reading the texts.
 
-    Expected layout:
-        <masked_root>/<mask_mode>/dataset_manifest.csv        columns: split, author, genre, gutenberg_id, [status]
-        <masked_root>/<mask_mode>/<split>/<author>/<id>.txt   split is "train", "validation" or "test"
-
-    The manifest is the only place where the genre of a document is stored.
     Rows with status "failed" and rows whose file does not exist are skipped (with a warning).
     Columns: doc_id, split, author, genre, path
     """
-    if mask_mode not in MASK_MODES:
-        raise ValueError(f"mask_mode must be one of {MASK_MODES}, got '{mask_mode}'")
-    root = Path(cfg.masked_root) / mask_mode
+    root = mask_mode_root(masked_root, mask_mode)
     manifest_path = root / "dataset_manifest.csv"
     if not manifest_path.exists():
         raise FileNotFoundError(f"Manifest not found: {manifest_path}")
@@ -45,6 +52,9 @@ def list_documents(cfg, mask_mode: str, verbose: bool = True) -> pd.DataFrame:
         manifest = manifest[manifest["status"] != "failed"]
     if manifest[list(REQUIRED_COLUMNS)].isna().any().any():
         raise ValueError(f"{manifest_path} has empty values in {REQUIRED_COLUMNS}")
+    bad_splits = set(manifest["split"]) - set(SPLITS)
+    if bad_splits:
+        raise ValueError(f"{manifest_path}: unknown split(s) {bad_splits}; allowed: {SPLITS}")
 
     rows, missing = [], []
     for r in manifest.itertuples(index=False):
@@ -66,29 +76,25 @@ def list_documents(cfg, mask_mode: str, verbose: bool = True) -> pd.DataFrame:
     return df
 
 
-def read_documents(cfg, mask_mode: str = "none") -> pd.DataFrame:
-    """Read all documents of <masked_root>/<mask_mode>/ (TR + VL + TS together).
-
-    Columns: doc_id, split, author, genre, text
-    """
-    df = list_documents(cfg, mask_mode)
+def read_documents(masked_root, mask_mode: str) -> pd.DataFrame:
+    """All documents (TR + VL + TS) of a mask_mode. Columns: doc_id, split, author, genre, text."""
+    df = list_documents(masked_root, mask_mode)
     paths = df.pop("path")
     df["text"] = [p.read_text(encoding="utf-8", errors="replace") for p in paths]
     return df
 
 
-def check_consistency(cfg, modes=None) -> None:
+def check_consistency(masked_root, modes=MASK_MODES) -> None:
     """The mask modes must contain EXACTLY the same documents, splits, authors and genres.
 
-    Otherwise the comparison between conditions (confusion matrices, McNemar, which match
-    documents by doc_id) would not compare like with like. Only manifests and file existence
-    are checked: no text is read.
+    Otherwise comparisons between conditions (confusion matrices, McNemar by doc_id) would not
+    compare like with like. Only manifests and file existence are checked, no text is read.
     """
-    modes = list(modes if modes is not None else cfg.grid["mask_mode"])
+    modes = list(modes)
     columns = ["doc_id", "split", "author", "genre"]
 
     def as_set(mode):
-        df = list_documents(cfg, mode, verbose=False)
+        df = list_documents(masked_root, mode, verbose=False)
         return set(map(tuple, df[columns].astype(str).to_numpy()))
 
     ref = as_set(modes[0])
@@ -101,3 +107,19 @@ def check_consistency(cfg, modes=None) -> None:
                 f"{len(only_ref)} only in '{modes[0]}' (e.g. {only_ref[:1]}), "
                 f"{len(only_cur)} only in '{mode}' (e.g. {only_cur[:1]}).")
     print(f"Consistency check OK: {len(ref)} documents, identical in {modes}.")
+
+
+def check_split_design(docs: pd.DataFrame) -> None:
+    """Print the split x genre table and warn if the genre-shift design is violated."""
+    print(f"\n{len(docs)} documents, {docs.author.nunique()} authors")
+    print(pd.crosstab(docs.split, docs.genre))
+    train_authors = set(docs.author[docs.split == "train"])
+    for split in ("validation", "test"):
+        unseen = set(docs.author[docs.split == split]) - train_authors
+        if unseen:
+            print(f"WARNING: {len(unseen)} author(s) of '{split}' have no training documents.")
+    n_splits = docs.groupby("genre")["split"].nunique()
+    shared = list(n_splits[n_splits > 1].index)
+    if shared:
+        print(f"WARNING: genre(s) {shared} appear in more than one split: the genre-shift design is "
+              f"violated and per-genre centering would mix documents of different splits.")

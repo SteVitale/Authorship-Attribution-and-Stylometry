@@ -19,7 +19,7 @@ class LoraConfig(DataConfig):
         "layer_group": ["last", "middle"],
         "center": [False, True],
         "scale_by_genre": [False, True],
-        "l2_normalize": [False, True],
+        "l2_normalize": [False],
         "C": [0.01, 0.1, 1.0],
     })
     condition_axes: tuple = ("mask_mode", "center", "layer_group")

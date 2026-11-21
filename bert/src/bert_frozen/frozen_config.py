@@ -58,7 +58,7 @@ class Config:
         "center": [False, True],            # subtract the mean embedding of each genre
         "scale_by_genre": [False, True],    # also divide by the per-genre std (needs center=True)
         # Classifier-level
-        "l2_normalize": [False, True],      # unit-norm vectors before the SVM (angle only)
+        "l2_normalize": [False],      # unit-norm vectors before the SVM (angle only)
         "C": [0.01, 0.1, 1],                # SVM soft-margin parameter
     })
 

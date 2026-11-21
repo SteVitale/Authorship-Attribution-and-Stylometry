@@ -26,7 +26,7 @@ from .svm_head import SVMHead
 
 HEAD_KEYS = ("center", "scale_by_genre", "l2_normalize")
 BOOL_KEYS = HEAD_KEYS
-RANK_KEY = "val_macro_acc"
+RANK_KEYS = ["doc_macro_f1", "doc_acc", "chunk_acc"]
 
 
 class _LoraPipeline(BertAAPipeline):
@@ -114,13 +114,12 @@ class BertAA(BertModel):
         layer_groups = {k: tuple(v) for k, v in self.config.layer_groups.items()}
         cs = int(chunk_size)
         patience = 2
-        max_iter = 2000
+        max_iter = self.config.svm_max_iter
         if self.smoke:
             cs = 62
             layer_groups[layer_group] = (1, 2)
             g["C"] = [0.1, 1, 10]
             patience = 1
-            max_iter = 2000
         return BertAAConfig(
             masked_root=self.config.masked_root,
             model_name=self.config.model_name,
@@ -146,15 +145,31 @@ class BertAA(BertModel):
     def _run_dir_name(self, mask_mode, chunk_size, layer_group) -> str:
         return f"runs/{mask_mode}_c{int(chunk_size)}_{layer_group}"
 
+    def _run_signature(self, cfg: BertAAConfig) -> dict:
+        return {
+            "svm_ratio": float(self.svm_ratio),
+            "standardize": bool(self.standardize),
+            "seed": int(cfg.seed),
+            "epochs": int(cfg.epochs),
+            "patience": int(cfg.patience),
+            "C_grid": [float(c) for c in cfg.grid["C"]],
+            "smoke": bool(self.smoke),
+        }
+
     def _fit_run(self, mask_mode: str, chunk_size: int, layer_group: str) -> list[dict]:
         rel = self._run_dir_name(mask_mode, chunk_size, layer_group)
         run_dir = self.out_dir / rel
         done = run_dir / "heads.joblib"
-        if done.exists():
-            print(f"[LoRA] {rel}: gia' addestrato, riuso {done}")
-            return joblib.load(done)["rows"]
-
         cfg = self._make_cfg(mask_mode, chunk_size, layer_group)
+        sig = self._run_signature(cfg)
+
+        if done.exists():
+            cached = joblib.load(done)
+            if cached.get("sig") == sig:
+                print(f"[LoRA] {rel}: gia' addestrato, riuso {done}")
+                return cached["rows"]
+            print(f"[LoRA] {rel}: configurazione cambiata, riaddestro...")
+
         chunks = self._get_chunks(mask_mode, chunk_size)
         train_df = chunks[chunks["split"] == "train"]
         val_df = chunks[chunks["split"] == "validation"]
@@ -174,27 +189,58 @@ class BertAA(BertModel):
         svm_df = train_df[train_df.subsplit == "svm"]
         x_svm, y_svm = pipe._embed(svm_df)
         g_svm = svm_df["genre"].to_numpy()
-        rows, heads = [], {}
-        for center in self.config.grid["center"]:
-            cand = [r for r in pipe.head_rows if r["center"] == center]
-            best = max(cand, key=lambda r: r[RANK_KEY])
-            hp = {k: best[k] for k in HEAD_KEYS}
-            head = SVMHead(
-                kernel=cfg.svm_kernel,
-                C_grid=(best["C"],),
-                class_weight=cfg.svm_class_weight,
-                standardize=cfg.svm_standardize,
-                max_iter=cfg.svm_max_iter,
-                tol=cfg.svm_tol,
-                seed=cfg.seed,
-            )
-            head.fit(build_features(x_svm, g_svm, **hp), y_svm)
-            head.best_C = best["C"]
-            heads[bool(center)] = head
-            rows.append({"mask_mode": mask_mode, "chunk_size": int(chunk_size), "pooling": "mean", "layer_group": layer_group,
-                         **{k: bool(hp[k]) for k in HEAD_KEYS}, "C": float(best["C"]),
-                         RANK_KEY: float(best[RANK_KEY]), "run_dir": rel})
-        joblib.dump({"rows": rows, "heads": heads}, done)
+
+        x_val, _ = pipe._embed(val_df)
+        g_val = val_df["genre"].to_numpy()
+        docs = self.data[mask_mode]
+        doc_row = pd.Series(np.arange(len(docs)), index=docs["doc_id"]).to_dict()
+        val_chunk_doc = val_df["doc_id"].map(doc_row).to_numpy()
+        doc_authors = docs["author"].to_numpy()
+        idx2author = {i: self.authors[t] for t, i in pipe.author2id.items()}
+
+        head_combos = [
+            (bool(c), bool(s), bool(l2))
+            for c in cfg.grid["center"]
+            for s in cfg.grid["scale_by_genre"]
+            for l2 in cfg.grid["l2_normalize"]
+            if c or not s
+        ]
+
+        rows, best_by_center = [], {}
+        for center, scale_by_genre, l2_norm in head_combos:
+            hp = {"center": center, "scale_by_genre": scale_by_genre, "l2_normalize": l2_norm}
+            xf_svm = build_features(x_svm, g_svm, **hp)
+            xf_val = build_features(x_val, g_val, **hp)
+            for C in cfg.grid["C"]:
+                head = SVMHead(
+                    kernel=cfg.svm_kernel,
+                    C_grid=(float(C),),
+                    class_weight=cfg.svm_class_weight,
+                    standardize=cfg.svm_standardize,
+                    max_iter=cfg.svm_max_iter,
+                    tol=cfg.svm_tol,
+                    seed=cfg.seed,
+                )
+                head.fit(xf_svm, y_svm)
+                head.best_C = float(C)
+                m, *_ = evaluate_svm(_NamedHead(head, idx2author), xf_val, val_chunk_doc, doc_authors)
+                row = {
+                    "mask_mode": mask_mode,
+                    "chunk_size": int(chunk_size),
+                    "pooling": "mean",
+                    "layer_group": layer_group,
+                    **hp,
+                    "C": float(C),
+                    **m,
+                    "run_dir": rel,
+                }
+                rows.append(row)
+                score_key = tuple(row[k] for k in RANK_KEYS)
+                if center not in best_by_center or score_key > best_by_center[center][0]:
+                    best_by_center[center] = (score_key, head)
+
+        heads = {center: item[1] for center, item in best_by_center.items()}
+        joblib.dump({"sig": sig, "rows": rows, "heads": heads}, done)
 
         del pipe
         gc.collect()
@@ -232,14 +278,14 @@ class BertAA(BertModel):
             pd.DataFrame(rows).to_csv(self.out_dir / "search_partial.csv", index=False)
         self._chunk_cache = {}
 
-        table = pd.DataFrame(rows).sort_values(RANK_KEY, ascending=False, kind="stable").reset_index(drop=True)
+        table = pd.DataFrame(rows).sort_values(RANK_KEYS, ascending=False, kind="stable").reset_index(drop=True)
         table.to_csv(self.out_dir / "search_results.csv", index=False)
         self.search_results_ = table
 
         axes = list(self.config.condition_axes)
         best = table.groupby(axes, sort=True).head(1).sort_values(axes).reset_index(drop=True)
         self.best_params_ = best
-        print("\nBest setting per condition on VL (criterio: balanced accuracy sui chunk):")
+        print("\nBest setting per condition on VL (criterio: doc_macro_f1):")
         print(best.to_string(index=False))
 
         self.models_ = {}

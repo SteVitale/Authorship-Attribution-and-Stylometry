@@ -47,11 +47,16 @@ class Encoder(nn.Module):
         """
         Function to get the embedding from the input ids to vectors.
         """
-        # [CHANGED] ask the model for the output of every layer (output_hidden_states=True) and average the selected ones
+        valid_mask = (
+            attention_mask.bool()
+            & (input_ids != self.tokenizer.cls_token_id)
+            & (input_ids != self.tokenizer.sep_token_id)
+        )
+
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask, output_hidden_states=True)
-        hs = out.hidden_states # tuple: hs[0] = embedding layer output, hs[k] = output of transformer layer k (1-indexed)
-        h = torch.stack([hs[l] for l in self.layers]).mean(0) # [CHANGED] shape: [batch, length, 768], mean over the layers of the group
-        return self._pool(h, attention_mask)
+        hs = out.hidden_states
+        h = torch.stack([hs[l] for l in self.layers]).mean(0)
+        return self._pool(h, valid_mask)
 
     def forward(self, input_ids, attention_mask):
         """

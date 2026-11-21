@@ -1,392 +1,546 @@
-from __future__ import annotations
-
-import gc
-import itertools
+"""BertAA (LoRA fine-tuned BERT + SVM) implementing common.BertModel."""
 import json
-import time
+from dataclasses import asdict
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn as nn
+from sklearn.metrics import balanced_accuracy_score, f1_score
 from torch.utils.data import DataLoader
+from transformers import get_linear_schedule_with_warmup
+import itertools
 
-from bert.src.bert_frozen.frozen_bert import _confusion_df, _mcnemar_exact, load_config, load_data  # noqa: F401
-from bert.src.bert_frozen.frozen_svm import evaluate_svm
-from bert.src.common.bert_interface import BertModel
-from bert.src.common.chunking import chunk_documents
-from bert.src.common.tokenization import PlaceholderTokenizer
-
-from .berta_config import BertAAConfig
-from .bertaa_common import add_subsplit, check_no_leakage, keep_known
+from ..common.bert_interface import BertModel
+from ..common.chunking import chunk_documents
+from ..common.data import read_documents, SPLITS
+from ..common.tokenization import PlaceholderTokenizer
+from .config import LoraConfig, load_config
+from .encoder import Encoder
 from .features import build_features
-from .pipeline import BertAAPipeline
 from .svm_head import SVMHead
 
-HEAD_KEYS = ("center", "scale_by_genre", "l2_normalize")
-BOOL_KEYS = HEAD_KEYS
-RANK_KEYS = ["doc_macro_f1", "doc_acc", "chunk_acc"]
 
-
-class _LoraPipeline(BertAAPipeline):
-    def _loader(self, df, shuffle, batch_size):
-        tok = self.encoder.tokenizer
-        cls_id, sep_id = tok.cls_token_id, tok.sep_token_id
-        pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
-        a2i = self.author2id
-        records = list(zip(df["input_ids"], df[self.label_col]))
-
-        def collate(batch):
-            seqs = [[cls_id] + list(ids) + [sep_id] for ids, _ in batch]
-            n = max(len(s) for s in seqs)
-            input_ids = torch.full((len(seqs), n), pad_id, dtype=torch.long)
-            attn = torch.zeros((len(seqs), n), dtype=torch.long)
-            for i, s in enumerate(seqs):
-                input_ids[i, :len(s)] = torch.tensor(s, dtype=torch.long)
-                attn[i, :len(s)] = 1
-            labels = torch.tensor([a2i.get(int(a), -1) for _, a in batch], dtype=torch.long)
-            return {"input_ids": input_ids, "attention_mask": attn, "labels": labels}
-
-        return DataLoader(records, batch_size=batch_size, shuffle=shuffle, collate_fn=collate)
-
-
-class _NamedHead:
-    def __init__(self, head: SVMHead, idx2author: dict):
-        self.head, self.idx2author = head, idx2author
-        self.classes_ = np.array([idx2author[int(c)] for c in head.clf.classes_])
-
-    def decision_function(self, x):
-        return self.head.decision_function(x)
-
-    def predict(self, x):
-        return np.array([self.idx2author[int(c)] for c in self.head.predict(x)])
+def _normalize_data(data, config: LoraConfig) -> dict[str, pd.DataFrame]:
+    """Ensure `data` is a dict {mask_mode: docs_df} with columns doc_id, split, author, genre, text."""
+    if isinstance(data, dict):
+        return data
+    if isinstance(data, pd.DataFrame):
+        modes = list(config.grid["mask_mode"])
+        if "mask_mode" in data.columns:
+            return {m: data[data["mask_mode"] == m].reset_index(drop=True) for m in modes}
+        return {m: data.copy() for m in modes}
+    raise TypeError(f"Unsupported data type {type(data)!r}; expected dict[str, pd.DataFrame] or DataFrame.")
 
 
 class BertAA(BertModel):
-    def __init__(self, data: dict[str, pd.DataFrame] | None, config, svm_ratio: float = 0.3,
-                 standardize: bool = True, smoke: bool = False):
+    def __init__(self, data, config: LoraConfig, svm_ratio: float = 0.3, smoke: bool = False):
         super().__init__(data, config)
-        self.svm_ratio = svm_ratio
-        self.standardize = standardize
-        self.smoke = smoke
-        self.tokenizer: PlaceholderTokenizer | None = None
-        self.search_results_: pd.DataFrame | None = None
-        self.best_params_: pd.DataFrame | None = None
-        self.models_: dict[str, SVMHead] = {}
-        self._chunk_cache: dict[tuple[str, int], pd.DataFrame] = {}
-        self.out_dir = Path(config.output_dir) / ("smoke" if smoke else "")
-        self._authors: list | None = None
+        if isinstance(config, dict):
+            config = LoraConfig(**config)
+        self.config = config
+        self.svm_ratio = float(svm_ratio)
+        self.smoke = bool(smoke)
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.use_amp = self.device == "cuda"
 
-    @property
-    def authors(self) -> list:
-        if self._authors is None:
-            docs = self.data[next(iter(self.data))]
-            self._authors = sorted(docs["author"].unique())
-        return self._authors
-
-    def _get_tokenizer(self) -> PlaceholderTokenizer:
-        if self.tokenizer is None:
-            self.tokenizer = PlaceholderTokenizer(self.config.model_name, placeholder_words=self.config.placeholder_words)
-        return self.tokenizer
-
-    def _smoke_subsample(self, chunks: pd.DataFrame) -> pd.DataFrame:
-        authors = sorted(chunks.loc[chunks["split"] == "train", "author"].unique())[:3]
-        parts = []
-        for _, g in chunks[chunks["author"].isin(authors)].groupby(["split", "author"]):
-            for d in sorted(g["doc_id"].unique())[:2]:
-                parts.append(g[g["doc_id"] == d].head(4))
-        return pd.concat(parts).reset_index(drop=True)
-
-    def _get_chunks(self, mask_mode: str, chunk_size: int) -> pd.DataFrame:
-        key = (mask_mode, int(chunk_size))
-        if key not in self._chunk_cache:
-            self._chunk_cache = {}
-            chunks = chunk_documents(self.data[mask_mode], self._get_tokenizer(), chunk_size=chunk_size, mask_mode=mask_mode)
-            if self.smoke:
-                chunks = self._smoke_subsample(chunks)
-            chunks["target"] = chunks["author"].map({a: i for i, a in enumerate(self.authors)})
-            self._chunk_cache[key] = chunks
-        return self._chunk_cache[key]
-
-    def _make_cfg(self, mask_mode: str, chunk_size: int, layer_group: str) -> BertAAConfig:
-        g = {k: list(v) for k, v in self.config.grid.items()}
-        layer_groups = {k: tuple(v) for k, v in self.config.layer_groups.items()}
-        cs = int(chunk_size)
-        patience = 2
-        max_iter = self.config.svm_max_iter
-        if self.smoke:
-            cs = 62
-            layer_groups[layer_group] = (1, 2)
-            g["C"] = [0.1, 1, 10]
-            patience = 1
-        return BertAAConfig(
-            masked_root=self.config.masked_root,
-            model_name=self.config.model_name,
-            embed_batch_size=self.config.embed_batch_size,
-            layer_groups=layer_groups,
-            placeholder_words=dict(self.config.placeholder_words),
-            grid=g,
-            condition_axes=tuple(self.config.condition_axes),
-            baseline=dict(self.config.baseline),
-            svm_tol=self.config.svm_tol,
-            svm_max_iter=max_iter,
-            seed=self.config.seed,
-            cache_dir=self.config.cache_dir,
-            output_dir=self.config.output_dir,
-            mask_mode=mask_mode,
-            chunk_size=cs,
-            pooling="mean",
-            layer_group=layer_group,
-            patience=patience,
-            svm_standardize=self.standardize,
+        self.tokenizer = PlaceholderTokenizer(
+            model_name=config.model_name,
+            placeholder_words=config.placeholder_words,
         )
+        self.data = _normalize_data(data, config)
 
-    def _run_dir_name(self, mask_mode, chunk_size, layer_group) -> str:
-        return f"runs/{mask_mode}_c{int(chunk_size)}_{layer_group}"
+        self.author2id: dict[str, int] = {}
+        self.id2author: dict[int, str] = {}
+        # Fitted artifacts per mask_mode:
+        # {mask_mode: {"encoder": Encoder, "svm": SVMHead, "params": dict, "val_score": float, "history": list}}
+        self.fitted_modes: dict[str, dict] = {}
+        self.last_predictions: dict[str, pd.DataFrame] = {}
 
-    def _run_signature(self, cfg: BertAAConfig) -> dict:
-        return {
-            "svm_ratio": float(self.svm_ratio),
-            "standardize": bool(self.standardize),
-            "seed": int(cfg.seed),
-            "epochs": int(cfg.epochs),
-            "patience": int(cfg.patience),
-            "C_grid": [float(c) for c in cfg.grid["C"]],
-            "smoke": bool(self.smoke),
-        }
+    def _prepare_chunks(self, docs_df: pd.DataFrame, mask_mode: str, chunk_size: int) -> pd.DataFrame:
+        sub = docs_df.copy()
+        if self.smoke:
+            top_authors = sorted(sub["author"].unique())[:3]
+            sub = sub[sub["author"].isin(top_authors)].copy()
+            # Keep at most 2 docs per (split, author) in smoke mode for fast execution
+            sub = (
+                sub.groupby(["split", "author"], group_keys=False)
+                .head(2)
+                .reset_index(drop=True)
+            )
+            if "text" in sub.columns:
+                sub["text"] = sub["text"].astype(str).str.slice(0, 600)
 
-    def _fit_run(self, mask_mode: str, chunk_size: int, layer_group: str) -> list[dict]:
-        rel = self._run_dir_name(mask_mode, chunk_size, layer_group)
-        run_dir = self.out_dir / rel
-        done = run_dir / "heads.joblib"
-        cfg = self._make_cfg(mask_mode, chunk_size, layer_group)
-        sig = self._run_signature(cfg)
+        chunks_df = chunk_documents(
+            sub,
+            tokenizer=self.tokenizer,
+            chunk_size=int(chunk_size),
+            mask_mode=mask_mode,
+            verbose=not self.smoke,
+        )
+        if self.smoke and len(chunks_df) > 24:
+            chunks_df = chunks_df.groupby("author", group_keys=False).head(8).reset_index(drop=True)
+        return chunks_df
 
-        if done.exists():
-            cached = joblib.load(done)
-            if cached.get("sig") == sig:
-                print(f"[LoRA] {rel}: gia' addestrato, riuso {done}")
-                return cached["rows"]
-            print(f"[LoRA] {rel}: configurazione cambiata, riaddestro...")
+    def _split_enc_svm_chunks(self, train_chunks: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Split training chunks by doc_id so encoder fine-tuning and SVM head do not share books."""
+        doc_ids = sorted(train_chunks["doc_id"].unique())
+        if len(doc_ids) < 2:
+            return train_chunks, train_chunks
 
-        chunks = self._get_chunks(mask_mode, chunk_size)
-        train_df = chunks[chunks["split"] == "train"]
-        val_df = chunks[chunks["split"] == "validation"]
+        rng = np.random.default_rng(self.config.seed)
+        doc_to_author = train_chunks.groupby("doc_id")["author"].first().to_dict()
+        svm_docs = set()
 
-        train_df, notes = add_subsplit(train_df, self.svm_ratio, seed=cfg.seed)
-        val_df = keep_known(val_df, set(train_df["target"]), "val").reset_index(drop=True)
-        notes += check_no_leakage(train=train_df, val=val_df)
-        notes += check_no_leakage(encoder=train_df[train_df.subsplit == "encoder"], svm=train_df[train_df.subsplit == "svm"])
-        for n in notes:
-            print(f"[WARN] {rel}: {n}")
+        for author in sorted(set(doc_to_author.values())):
+            a_docs = [d for d in doc_ids if doc_to_author[d] == author]
+            if len(a_docs) >= 2:
+                n_svm = max(1, min(len(a_docs) - 1, int(round(len(a_docs) * self.svm_ratio))))
+                chosen = rng.choice(a_docs, size=n_svm, replace=False)
+                svm_docs.update(chosen.tolist())
 
-        print(f">>> LoRA run: mask_mode={cfg.mask_mode} chunk_size={cfg.chunk_size} layer_group={cfg.layer_group} | layers {cfg.active_layers} <<<", flush=True)
-        pipe = _LoraPipeline(cfg)
-        pipe.fit(train_df, val_df)
-        pipe.save(run_dir)
+        if not svm_docs:
+            n_svm = max(1, min(len(doc_ids) - 1, int(round(len(doc_ids) * self.svm_ratio))))
+            svm_docs.update(rng.choice(doc_ids, size=n_svm, replace=False).tolist())
 
-        svm_df = train_df[train_df.subsplit == "svm"]
-        x_svm, y_svm = pipe._embed(svm_df)
-        g_svm = svm_df["genre"].to_numpy()
+        svm_df = train_chunks[train_chunks["doc_id"].isin(svm_docs)].reset_index(drop=True)
+        enc_df = train_chunks[~train_chunks["doc_id"].isin(svm_docs)].reset_index(drop=True)
+        if enc_df.empty or svm_df.empty:
+            return train_chunks, train_chunks
+        return enc_df, svm_df
 
-        x_val, _ = pipe._embed(val_df)
-        g_val = val_df["genre"].to_numpy()
-        docs = self.data[mask_mode]
-        doc_row = pd.Series(np.arange(len(docs)), index=docs["doc_id"]).to_dict()
-        val_chunk_doc = val_df["doc_id"].map(doc_row).to_numpy()
-        doc_authors = docs["author"].to_numpy()
-        idx2author = {i: self.authors[t] for t, i in pipe.author2id.items()}
+    def _make_loader(self, chunks_df: pd.DataFrame, shuffle: bool, batch_size: int) -> DataLoader:
+        cls_id = self.tokenizer.cls_id
+        sep_id = self.tokenizer.sep_id
+        pad_id = self.tokenizer.tok.pad_token_id or 0
+        max_len = int(chunks_df["input_ids"].map(len).max()) + 2
 
-        head_combos = [
-            (bool(c), bool(s), bool(l2))
-            for c in cfg.grid["center"]
-            for s in cfg.grid["scale_by_genre"]
-            for l2 in cfg.grid["l2_normalize"]
-            if c or not s
+        records = [
+            (
+                [cls_id] + list(row.input_ids) + [sep_id],
+                int(self.author2id[str(row.author)]),
+            )
+            for row in chunks_df.itertuples(index=False)
         ]
 
-        rows, best_by_center = [], {}
-        for center, scale_by_genre, l2_norm in head_combos:
-            hp = {"center": center, "scale_by_genre": scale_by_genre, "l2_normalize": l2_norm}
-            xf_svm = build_features(x_svm, g_svm, **hp)
-            xf_val = build_features(x_val, g_val, **hp)
-            for C in cfg.grid["C"]:
-                head = SVMHead(
-                    kernel=cfg.svm_kernel,
-                    C_grid=(float(C),),
-                    class_weight=cfg.svm_class_weight,
-                    standardize=cfg.svm_standardize,
-                    max_iter=cfg.svm_max_iter,
-                    tol=cfg.svm_tol,
-                    seed=cfg.seed,
-                )
-                head.fit(xf_svm, y_svm)
-                head.best_C = float(C)
-                m, *_ = evaluate_svm(_NamedHead(head, idx2author), xf_val, val_chunk_doc, doc_authors)
-                row = {
-                    "mask_mode": mask_mode,
-                    "chunk_size": int(chunk_size),
-                    "pooling": "mean",
-                    "layer_group": layer_group,
-                    **hp,
-                    "C": float(C),
-                    **m,
-                    "run_dir": rel,
-                }
-                rows.append(row)
-                score_key = tuple(row[k] for k in RANK_KEYS)
-                if center not in best_by_center or score_key > best_by_center[center][0]:
-                    best_by_center[center] = (score_key, head)
+        def collate(batch):
+            bs = len(batch)
+            seq_len = min(max_len, max(len(x[0]) for x in batch))
+            input_ids = np.full((bs, seq_len), pad_id, dtype=np.int64)
+            attention_mask = np.zeros((bs, seq_len), dtype=np.int64)
+            labels = np.empty(bs, dtype=np.int64)
+            for i, (ids, lbl) in enumerate(batch):
+                trunc = ids[:seq_len]
+                input_ids[i, : len(trunc)] = trunc
+                attention_mask[i, : len(trunc)] = 1
+                labels[i] = lbl
+            return {
+                "input_ids": torch.from_numpy(input_ids),
+                "attention_mask": torch.from_numpy(attention_mask),
+                "labels": torch.from_numpy(labels),
+            }
 
-        heads = {center: item[1] for center, item in best_by_center.items()}
-        joblib.dump({"sig": sig, "rows": rows, "heads": heads}, done)
+        return DataLoader(records, batch_size=batch_size, shuffle=shuffle, collate_fn=collate)
 
-        del pipe
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        return rows
+    def _to_device(self, batch: dict) -> dict:
+        return {k: v.to(self.device) for k, v in batch.items()}
 
-    @staticmethod
-    def _condition_name(p: dict, axes: tuple) -> str:
-        return "__".join(f"{k}-{int(p[k]) if isinstance(p[k], (bool, np.bool_)) else p[k]}" for k in axes)
+    @torch.no_grad()
+    def _eval_encoder_f1(self, encoder: Encoder, loader: DataLoader) -> float:
+        encoder.eval()
+        preds, gold = [], []
+        for batch in loader:
+            batch = self._to_device(batch)
+            with torch.autocast(self.device, dtype=torch.float16, enabled=self.use_amp):
+                logits = encoder(batch["input_ids"], batch["attention_mask"])
+            preds.append(logits.argmax(dim=-1).cpu())
+            gold.append(batch["labels"].cpu())
+        if not gold:
+            return 0.0
+        return float(
+            f1_score(
+                torch.cat(gold).numpy(),
+                torch.cat(preds).numpy(),
+                average="macro",
+                zero_division=0,
+            )
+        )
 
-    @staticmethod
-    def _clean(rec: dict) -> dict:
-        p = dict(rec)
-        for k in BOOL_KEYS:
-            v = p[k]
-            p[k] = v.strip().lower() in ("true", "1") if isinstance(v, str) else bool(v)
-        p["chunk_size"], p["C"] = int(p["chunk_size"]), float(p["C"])
-        return p
+    def _fit_encoder(self, encoder: Encoder, enc_chunks: pd.DataFrame, val_chunks: pd.DataFrame) -> Encoder:
+        cfg = self.config
+        epochs = 1 if self.smoke else cfg.epochs
+        train_bs = min(cfg.train_batch_size, max(1, len(enc_chunks)))
+        val_bs = min(cfg.embed_batch_size, max(1, len(val_chunks)))
+
+        model = encoder.to(self.device)
+        train_loader = self._make_loader(enc_chunks, shuffle=True, batch_size=train_bs)
+        val_loader = self._make_loader(val_chunks, shuffle=False, batch_size=val_bs)
+
+        head_params = list(model.classifier.parameters())
+        head_ids = {id(p) for p in head_params}
+        lora_params = [p for p in model.parameters() if p.requires_grad and id(p) not in head_ids]
+
+        optimizer = torch.optim.AdamW(
+            [
+                {"params": lora_params, "lr": cfg.lr_lora},
+                {"params": head_params, "lr": cfg.lr_head},
+            ],
+            weight_decay=cfg.weight_decay,
+        )
+        total_steps = max(1, len(train_loader) * epochs)
+        scheduler = get_linear_schedule_with_warmup(
+            optimizer,
+            num_warmup_steps=int(cfg.warmup_ratio * total_steps),
+            num_training_steps=total_steps,
+        )
+        loss_fn = nn.CrossEntropyLoss()
+        scaler = torch.amp.GradScaler("cuda", enabled=self.use_amp)
+
+        best_f1 = -1.0
+        best_state = None
+        bad_epochs = 0
+
+        for epoch in range(epochs):
+            model.train()
+            last_loss = 0.0
+            for batch in train_loader:
+                batch = self._to_device(batch)
+                optimizer.zero_grad()
+                with torch.autocast(self.device, dtype=torch.float16, enabled=self.use_amp):
+                    logits = model(batch["input_ids"], batch["attention_mask"])
+                    loss = loss_fn(logits.float(), batch["labels"])
+                last_loss = float(loss.item())
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+                nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                scaler.step(optimizer)
+                scaler.update()
+                scheduler.step()
+
+            val_f1 = self._eval_encoder_f1(model, val_loader)
+            print(f"[BertAA][LoRA] epoch={epoch + 1}/{epochs} loss={last_loss:.4f} val_macro_f1={val_f1:.4f}")
+            if val_f1 > best_f1:
+                best_f1 = val_f1
+                best_state = model.trainable_state()
+                bad_epochs = 0
+            else:
+                bad_epochs += 1
+                if bad_epochs >= cfg.patience:
+                    break
+
+        if best_state is not None:
+            model.load_trainable_state(best_state)
+        return model
+
+    @torch.no_grad()
+    def _embed_chunks(self, encoder: Encoder, chunks_df: pd.DataFrame) -> np.ndarray:
+        if chunks_df.empty:
+            return np.zeros((0, encoder.embedding_dim), dtype=np.float32)
+        model = encoder.to(self.device).eval()
+        loader = self._make_loader(
+            chunks_df,
+            shuffle=False,
+            batch_size=min(self.config.embed_batch_size, len(chunks_df)),
+        )
+        embs = []
+        for batch in loader:
+            batch = self._to_device(batch)
+            with torch.autocast(self.device, dtype=torch.float16, enabled=self.use_amp):
+                z = model.embed(batch["input_ids"], batch["attention_mask"])
+            embs.append(z.float().cpu())
+        return torch.cat(embs, dim=0).numpy()
+
+    def _scores_to_author_labels(self, svm: SVMHead, scores: np.ndarray) -> np.ndarray:
+        classes = svm.clf.classes_
+        return np.array([self.id2author[int(classes[idx])] for idx in scores.argmax(axis=1)])
+
+    def _aggregate_doc_predictions(self, chunks_df: pd.DataFrame, chunk_scores: np.ndarray, svm: SVMHead) -> pd.DataFrame:
+        """Aggregate chunk decision scores by doc_id (mean) to predict document author."""
+        score_cols = [f"s_{i}" for i in range(chunk_scores.shape[1])]
+        work = pd.DataFrame(chunk_scores, columns=score_cols)
+        work["doc_id"] = chunks_df["doc_id"].to_numpy()
+        work["true_author"] = chunks_df["author"].astype(str).to_numpy()
+
+        agg = work.groupby("doc_id", sort=False).agg(
+            {
+                **{col: "mean" for col in score_cols},
+                "true_author": lambda s: s.mode().iloc[0],
+            }
+        ).reset_index()
+
+        doc_scores = agg[score_cols].to_numpy()
+        agg["pred_author"] = self._scores_to_author_labels(svm, doc_scores)
+        return agg[["doc_id", "true_author", "pred_author"]]
 
     def fit(self) -> "BertAA":
-        if self.data is None:
-            raise ValueError("Cannot fit without `data`. Pass `data=load_data(config)` to BertAA.")
-        self.out_dir.mkdir(parents=True, exist_ok=True)
-        g = self.config.grid
-        runs = list(itertools.product(g["mask_mode"], [int(c) for c in g["chunk_size"]], g["layer_group"]))
+        cfg = self.config
+        torch.manual_seed(cfg.seed)
+        np.random.seed(cfg.seed)
+
+        all_authors = set()
+        for mode in cfg.grid["mask_mode"]:
+            docs = self.data[mode]
+            train_docs = docs[docs["split"].isin(cfg.final_train_splits)]
+            all_authors.update(train_docs["author"].astype(str).unique().tolist())
+
+        authors = sorted(all_authors)
         if self.smoke:
-            runs = runs[:1]
-        print(f"LoRA: {len(runs)} fine-tuning")
+            authors = authors[:3]
+        self.author2id = {a: i for i, a in enumerate(authors)}
+        self.id2author = {i: a for a, i in self.author2id.items()}
 
-        rows, t0 = [], time.time()
-        for k, (mask_mode, chunk_size, layer_group) in enumerate(runs, 1):
-            print(f"\n[run {k}/{len(runs)} | {time.time() - t0:.0f}s] mask_mode={mask_mode} chunk_size={chunk_size} layer_group={layer_group}", flush=True)
-            rows += self._fit_run(mask_mode, chunk_size, layer_group)
-            pd.DataFrame(rows).to_csv(self.out_dir / "search_partial.csv", index=False)
-        self._chunk_cache = {}
+        grid = cfg.grid
+        chunk_sizes = [128] if self.smoke else [int(c) for c in grid["chunk_size"]]
+        poolings = ["mean"] if self.smoke else list(grid["pooling"])
+        layer_groups = ["last"] if self.smoke else list(grid["layer_group"])
 
-        table = pd.DataFrame(rows).sort_values(RANK_KEYS, ascending=False, kind="stable").reset_index(drop=True)
-        table.to_csv(self.out_dir / "search_results.csv", index=False)
-        self.search_results_ = table
+        head_configs = list(cfg.head_grid_configs())
+        if self.smoke:
+            head_configs = head_configs[:2]
 
-        axes = list(self.config.condition_axes)
-        best = table.groupby(axes, sort=True).head(1).sort_values(axes).reset_index(drop=True)
-        self.best_params_ = best
-        print("\nBest setting per condition on VL (criterio: doc_macro_f1):")
-        print(best.to_string(index=False))
+        self.fitted_modes = {}
 
-        self.models_ = {}
-        for rec in best.to_dict("records"):
-            p = self._clean(rec)
-            heads = joblib.load(self.out_dir / p["run_dir"] / "heads.joblib")["heads"]
-            self.models_[self._condition_name(p, self.config.condition_axes)] = heads[p["center"]]
+        for mode in grid["mask_mode"]:
+            docs = self.data[mode]
+            train_docs = docs[docs["split"].isin(cfg.final_train_splits)].copy()
+            val_docs = docs[docs["split"] == "validation"].copy()
+
+            best_overall = None
+
+            for cs, pooling, lg in itertools.product(chunk_sizes, poolings, layer_groups):
+                tr_chunks = self._prepare_chunks(train_docs, mode, cs)
+                vl_chunks = self._prepare_chunks(val_docs, mode, cs)
+
+                tr_chunks = tr_chunks[tr_chunks["author"].astype(str).isin(self.author2id)].reset_index(drop=True)
+                vl_chunks = vl_chunks[vl_chunks["author"].astype(str).isin(self.author2id)].reset_index(drop=True)
+                if tr_chunks.empty or vl_chunks.empty:
+                    continue
+
+                enc_chunks, svm_chunks = self._split_enc_svm_chunks(tr_chunks)
+
+                encoder = Encoder(
+                    num_authors=len(self.author2id),
+                    model_name=cfg.model_name,
+                    pooling=pooling,
+                    layers=cfg.active_layers(lg),
+                    lora_r=cfg.lora_r,
+                    lora_alpha=cfg.lora_alpha,
+                    lora_dropout=cfg.lora_dropout,
+                    target_modules=cfg.lora_target_modules,
+                    classifier_dropout=cfg.classifier_dropout,
+                )
+                self._fit_encoder(encoder, enc_chunks, vl_chunks)
+
+                X_svm = self._embed_chunks(encoder, svm_chunks)
+                y_svm = np.array([self.author2id[str(a)] for a in svm_chunks["author"]])
+                g_svm = svm_chunks["genre"].to_numpy()
+
+                X_val = self._embed_chunks(encoder, vl_chunks)
+                y_val = np.array([self.author2id[str(a)] for a in vl_chunks["author"]])
+                g_val = vl_chunks["genre"].to_numpy()
+
+                for hp in head_configs:
+                    svm = SVMHead(
+                        kernel=cfg.svm_kernel,
+                        C_grid=grid["C"],
+                        class_weight=cfg.svm_class_weight,
+                        standardize=cfg.svm_standardize,
+                        max_iter=cfg.svm_max_iter,
+                        tol=cfg.svm_tol,
+                        seed=cfg.seed,
+                    )
+                    X_tr_feat = build_features(X_svm, g_svm, **hp)
+                    X_vl_feat = build_features(X_val, g_val, **hp)
+                    svm.fit(X_tr_feat, y_svm, X_vl_feat, y_val)
+
+                    val_scores = svm.decision_function(X_vl_feat)
+                    val_doc_df = self._aggregate_doc_predictions(vl_chunks, val_scores, svm)
+                    doc_macro_f1 = float(
+                        f1_score(
+                            val_doc_df["true_author"],
+                            val_doc_df["pred_author"],
+                            average="macro",
+                            zero_division=0,
+                        )
+                    )
+                    doc_acc = float(
+                        balanced_accuracy_score(
+                            val_doc_df["true_author"],
+                            val_doc_df["pred_author"],
+                        )
+                    )
+                    score_tuple = (doc_macro_f1, doc_acc, float(svm.val_score or 0.0))
+
+                    candidate = {
+                        "encoder": encoder,
+                        "svm": svm,
+                        "params": {
+                            "mask_mode": mode,
+                            "chunk_size": int(cs),
+                            "pooling": pooling,
+                            "layer_group": lg,
+                            "center": hp["center"],
+                            "scale_by_genre": hp["scale_by_genre"],
+                            "l2_normalize": hp["l2_normalize"],
+                            "C": svm.best_C,
+                        },
+                        "val_doc_macro_f1": doc_macro_f1,
+                        "val_doc_acc": doc_acc,
+                        "history": svm.history,
+                    }
+
+                    if best_overall is None or score_tuple > best_overall[0]:
+                        best_overall = (score_tuple, candidate)
+
+            if best_overall is not None:
+                self.fitted_modes[mode] = best_overall[1]
+                print(
+                    f"[BertAA][SELECTED] mode={mode} params={best_overall[1]['params']} "
+                    f"val_doc_macro_f1={best_overall[1]['val_doc_macro_f1']:.4f}"
+                )
+
         return self
 
-    def _score(self, split: str) -> dict:
-        if not self.models_ or self.best_params_ is None:
-            raise RuntimeError("Model not fitted: call `model.fit()` or `BertAA.load(...)` first.")
-        axes = self.config.condition_axes
-        by_run: dict = {}
-        for rec in self.best_params_.to_dict("records"):
-            p = self._clean(rec)
-            by_run.setdefault((p["mask_mode"], p["chunk_size"], p["layer_group"]), []).append(p)
-
-        scored = {}
-        for (mask_mode, chunk_size, layer_group), plist in by_run.items():
-            docs = self.data[mask_mode]
-            doc_row = pd.Series(np.arange(len(docs)), index=docs["doc_id"]).to_dict()
-            chunks = self._get_chunks(mask_mode, chunk_size)
-            sub = chunks[chunks["split"] == split].reset_index(drop=True)
-            pipe = _LoraPipeline.load(self.out_dir / plist[0]["run_dir"])
-            x, _ = pipe._embed(sub)
-            idx2author = {i: self.authors[t] for t, i in pipe.author2id.items()}
-            chunk_doc = sub["doc_id"].map(doc_row).to_numpy()
-            for p in plist:
-                name = self._condition_name(p, axes)
-                xf = build_features(x, sub["genre"].to_numpy(), **{k: p[k] for k in HEAD_KEYS})
-                m, ev_docs, doc_true, doc_pred = evaluate_svm(
-                    _NamedHead(self.models_[name], idx2author), xf, chunk_doc, docs["author"].to_numpy())
-                scored[name] = (p, m, docs["doc_id"].to_numpy()[ev_docs], doc_true, doc_pred)
-            del pipe
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-        self._chunk_cache = {}
-        order = [self._condition_name(self._clean(r), axes) for r in self.best_params_.to_dict("records")]
-        return {n: scored[n] for n in order}
-
     def predict(self, split: str = "test") -> dict[str, pd.DataFrame]:
-        return {name: pd.DataFrame({"doc_id": ids, "true_author": t, "pred_author": pr})
-                for name, (_, _, ids, t, pr) in self._score(split).items()}
+        if not self.fitted_modes:
+            raise RuntimeError("BertAA has not been fitted or loaded yet.")
+        if split not in SPLITS:
+            raise ValueError(f"Unknown split '{split}'; allowed: {SPLITS}")
+
+        predictions: dict[str, pd.DataFrame] = {}
+        for mode, bundle in self.fitted_modes.items():
+            params = bundle["params"]
+            encoder: Encoder = bundle["encoder"]
+            svm: SVMHead = bundle["svm"]
+
+            docs = self.data[mode]
+            split_docs = docs[docs["split"] == split].copy()
+            chunks_df = self._prepare_chunks(split_docs, mode, params["chunk_size"])
+            chunks_df = chunks_df[chunks_df["author"].astype(str).isin(self.author2id)].reset_index(drop=True)
+
+            X = self._embed_chunks(encoder, chunks_df)
+            X_feat = build_features(
+                X,
+                genres=chunks_df["genre"].to_numpy(),
+                center=params["center"],
+                scale_by_genre=params["scale_by_genre"],
+                l2_normalize=params["l2_normalize"],
+            )
+            chunk_scores = svm.decision_function(X_feat)
+            doc_preds = self._aggregate_doc_predictions(chunks_df, chunk_scores, svm)
+            predictions[mode] = doc_preds
+
+        self.last_predictions = predictions
+        return predictions
 
     def evaluate(self, split: str = "test") -> pd.DataFrame:
-        self.out_dir.mkdir(parents=True, exist_ok=True)
-        axes = self.config.condition_axes
-        tag = "test" if split == "test" else split
-        print(f"\n=== {tag.upper()}: evaluate on '{split}' (LoRA) ===")
+        preds_by_mode = self.predict(split=split)
+        out_dir = Path(self.config.output_dir) / ("smoke" if self.smoke else "")
+        out_dir.mkdir(parents=True, exist_ok=True)
 
-        results, correct = [], {}
-        authors = sorted(self.data[next(iter(self.data))]["author"].unique())
-        for name, (p, m, ids, doc_true, doc_pred) in self._score(split).items():
-            results.append({"condition": name, **{k: v for k, v in p.items() if k != "run_dir"}, **m})
-            print(f"{name} | chunk acc {m['chunk_acc']:.3f} | doc acc {m['doc_acc']:.3f} | doc macro-F1 {m['doc_macro_f1']:.3f}")
-            _confusion_df(doc_true, doc_pred, authors).to_csv(self.out_dir / f"{tag}_confusion_{name}.csv")
-            correct[name] = pd.Series(doc_true == doc_pred, index=ids)
+        summary_rows = []
+        for mode, df_pred in preds_by_mode.items():
+            doc_acc = float(balanced_accuracy_score(df_pred["true_author"], df_pred["pred_author"]))
+            doc_macro_f1 = float(
+                f1_score(
+                    df_pred["true_author"],
+                    df_pred["pred_author"],
+                    average="macro",
+                    zero_division=0,
+                )
+            )
+            pred_csv = out_dir / f"predictions_{split}_{mode}.csv"
+            df_pred.to_csv(pred_csv, index=False)
 
-        summary_df = pd.DataFrame(results)
-        summary_df.to_csv(self.out_dir / f"{tag}_results.csv", index=False)
+            row = {
+                "mask_mode": mode,
+                "split": split,
+                "n_docs": len(df_pred),
+                "doc_acc": doc_acc,
+                "doc_macro_f1": doc_macro_f1,
+                **self.fitted_modes[mode]["params"],
+            }
+            summary_rows.append(row)
 
-        base = self._condition_name(self.config.baseline, axes)
-        if base in correct:
-            mc_rows = []
-            for name, flags in correct.items():
-                if name == base:
-                    continue
-                both = pd.concat([correct[base], flags], axis=1, join="inner").to_numpy(dtype=bool)
-                b, c, p_value = _mcnemar_exact(both[:, 0], both[:, 1])
-                mc_rows.append({"A": base, "B": name, "n_docs": len(both), "A_right_B_wrong": b,
-                                "A_wrong_B_right": c, "p_value": p_value})
-            mc_df = pd.DataFrame(mc_rows)
-            mc_df.to_csv(self.out_dir / f"{tag}_mcnemar.csv", index=False)
-            print(f"\nMcNemar (exact, document level, {split}), baseline vs other conditions:")
-            print(mc_df.to_string(index=False))
+        summary_df = pd.DataFrame(summary_rows)
+        summary_csv = out_dir / f"summary_{split}.csv"
+        summary_df.to_csv(summary_csv, index=False)
+        print(f"[BertAA][EVALUATE] split={split} saved to {summary_csv}")
+        print(summary_df.to_string(index=False))
         return summary_df
 
     def save(self, path: str | Path) -> None:
-        path = Path(path)
-        path.mkdir(parents=True, exist_ok=True)
-        joblib.dump(self.models_, path / "svm_models.joblib")
-        if self.best_params_ is not None:
-            self.best_params_.to_csv(path / "best_params.csv", index=False)
-        if self.search_results_ is not None:
-            self.search_results_.to_csv(path / "search_results.csv", index=False)
-        (path / "meta.json").write_text(json.dumps(
-            {"model_name": self.config.model_name, "condition_axes": list(self.config.condition_axes),
-             "smoke": self.smoke, "svm_ratio": self.svm_ratio, "standardize": self.standardize}, indent=2), encoding="utf-8")
+        out_path = Path(path)
+        out_path.mkdir(parents=True, exist_ok=True)
+
+        modes_meta = {}
+        for mode, bundle in self.fitted_modes.items():
+            mode_dir = out_path / mode
+            mode_dir.mkdir(parents=True, exist_ok=True)
+            torch.save(bundle["encoder"].trainable_state(), mode_dir / "encoder_lora.pt")
+            bundle["svm"].save(mode_dir / "svm.joblib")
+            modes_meta[mode] = {
+                "params": bundle["params"],
+                "val_doc_macro_f1": bundle.get("val_doc_macro_f1"),
+                "val_doc_acc": bundle.get("val_doc_acc"),
+                "history": bundle.get("history", []),
+            }
+
+        meta = {
+            "config": asdict(self.config),
+            "svm_ratio": self.svm_ratio,
+            "smoke": self.smoke,
+            "author2id": self.author2id,
+            "modes": modes_meta,
+        }
+        (out_path / "bertaa_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path, data: dict[str, pd.DataFrame] | None = None, config=None) -> "BertAA":
-        path = Path(path)
-        cfg = config if config is not None else load_config()
+    def load(cls, path: str | Path, data=None, config=None) -> "BertAA":
+        in_path = Path(path)
+        meta = json.loads((in_path / "bertaa_meta.json").read_text(encoding="utf-8"))
+
+        cfg = config if config is not None else LoraConfig(**meta["config"])
+        if isinstance(cfg, dict):
+            cfg = LoraConfig(**cfg)
+
         if data is None:
-            data = load_data(cfg)
-        meta = json.loads((path / "meta.json").read_text(encoding="utf-8"))
-        obj = cls(data, cfg, svm_ratio=meta["svm_ratio"], standardize=meta["standardize"], smoke=meta["smoke"])
-        obj.models_ = joblib.load(path / "svm_models.joblib")
-        obj.best_params_ = pd.read_csv(path / "best_params.csv", keep_default_na=False)
-        if (path / "search_results.csv").exists():
-            obj.search_results_ = pd.read_csv(path / "search_results.csv", keep_default_na=False)
+            data = {m: read_documents(cfg.masked_root, m) for m in cfg.grid["mask_mode"]}
+
+        obj = cls(
+            data=data,
+            config=cfg,
+            svm_ratio=meta.get("svm_ratio", 0.3),
+            smoke=meta.get("smoke", False),
+        )
+        obj.author2id = {str(k): int(v) for k, v in meta["author2id"].items()}
+        obj.id2author = {int(v): str(k) for k, v in meta["author2id"].items()}
+
+        obj.fitted_modes = {}
+        for mode, m_info in meta.get("modes", {}).items():
+            mode_dir = in_path / mode
+            params = m_info["params"]
+            encoder = Encoder(
+                num_authors=len(obj.author2id),
+                model_name=cfg.model_name,
+                pooling=params["pooling"],
+                layers=cfg.active_layers(params["layer_group"]),
+                lora_r=cfg.lora_r,
+                lora_alpha=cfg.lora_alpha,
+                lora_dropout=cfg.lora_dropout,
+                target_modules=cfg.lora_target_modules,
+                classifier_dropout=cfg.classifier_dropout,
+            )
+            encoder.load_trainable_state(torch.load(mode_dir / "encoder_lora.pt", map_location="cpu"))
+            svm = SVMHead.load(mode_dir / "svm.joblib")
+            obj.fitted_modes[mode] = {
+                "encoder": encoder,
+                "svm": svm,
+                "params": params,
+                "val_doc_macro_f1": m_info.get("val_doc_macro_f1"),
+                "val_doc_acc": m_info.get("val_doc_acc"),
+                "history": m_info.get("history", []),
+            }
+
         return obj

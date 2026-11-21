@@ -1,11 +1,28 @@
 import argparse
+import sys
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _get_data_loader():
+    try:
+        from bert.src.bert_frozen.frozen_bert import load_data
+        return load_data
+    except ImportError:
+        from bert.src.common.data import read_documents
+
+        def _default_load_data(config):
+            return {mode: read_documents(config.masked_root, mode) for mode in config.grid["mask_mode"]}
+
+        return _default_load_data
 
 
 def main() -> None:
-    # Imported here, not at the top: the SVM worker processes re-import this file, and must not load torch/transformers
-    from bert.src.bert_frozen.frozen_bert import FrozenBert, load_config, load_data
-    
+    load_data = _get_data_loader()
+
     parser = argparse.ArgumentParser(description="Frozen / LoRA BERT authorship attribution pipeline.")
     parser.add_argument("--model", choices=["frozen", "lora"], default="frozen", help="frozen = BERT congelato + SVM; lora = BertAA (LoRA + SVM).")
     parser.add_argument("--cache-only", action="store_true", help="[frozen] Generate the embedding .npz.")
@@ -19,26 +36,36 @@ def main() -> None:
     if args.model == "lora" and (args.cache_only or args.refit_on_val):
         parser.error("--cache-only and --refit-on-val exist only for --model frozen")
 
-    # --refit-on-val: the final models are trained on TR + VL instead of TR only
-    config = load_config(final_train_splits=("train", "validation")) if args.refit_on_val else load_config()
-
     if args.model == "lora":
+        from bert.src.bert_frozen.frozen_bert import load_config as load_frozen_config
         from bert.src.bert_lora.bertAA import BertAA
-        config.output_dir = str(Path(config.output_dir).with_name("lora_outputs"))   # do not overwrite the frozen results
+        from bert.src.bert_lora.config import load_config as load_lora_config
+
+        frozen_cfg = load_frozen_config()
+        config = load_lora_config(
+            masked_root=frozen_cfg.masked_root,
+            output_dir=str(Path(frozen_cfg.output_dir).with_name("lora_outputs")),
+        )
         Model = BertAA
         extra = dict(svm_ratio=args.svm_ratio, smoke=args.smoke)
     else:
+        from bert.src.bert_frozen.frozen_bert import FrozenBert, load_config as load_frozen_config
+
+        config = (
+            load_frozen_config(final_train_splits=("train", "validation"))
+            if args.refit_on_val
+            else load_frozen_config()
+        )
         Model, extra = FrozenBert, {}
 
     data = load_data(config)
     checkpoint_dir = Path(config.output_dir) / ("smoke" if args.smoke else "") / "checkpoint"
 
     if args.cache_only:
-        model = FrozenBert(data, config)
+        model = Model(data, config)
         model.build_cache()
         return
 
-    # default : selection + assessment
     run_selection = args.selection or not args.assessment
     run_assessment = args.assessment or not args.selection
 

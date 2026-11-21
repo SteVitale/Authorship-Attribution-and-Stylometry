@@ -40,7 +40,7 @@ class LoraConfig(DataConfig):
     classifier_dropout: float = 0.1
     train_batch_size: int = 8
     embed_batch_size: int = 16
-    epochs: int = 2
+    epochs: int = 3
     patience: int = 2
     lr_lora: float = 2e-4
     lr_head: float = 1e-3

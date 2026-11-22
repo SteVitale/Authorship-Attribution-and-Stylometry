@@ -1,0 +1,13 @@
+■ Controllare l'euristica definire la "migliore" configurazione (es considerare doc-f1 o chunk-acc) [run.py - 128]
+
+
+■ Forse meglio impostare il final_train_split come TR+VL per usare piu dati possibili prima del test? da capire [config.py]
+
+
+■ Trovare piu idee (convertibili in hyperparametri on /off da testare) per effettuare al meglio possibile "style rather than content" (oltre al masking di spacy)
+
+
+■ Ripetere l'intera pipeline embed -> train -> test con altri modelli di hugging face (es roberta)
+
+
+■ 

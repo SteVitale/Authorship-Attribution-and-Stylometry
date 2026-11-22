@@ -10,6 +10,17 @@ env/
 .pytest_cache/
 *.txt
 *.csv
+
+dataset/
+*.pt 
+*.pkl
+*.json
+*.png
+*.csv
+*.pyc
+*.npz
+*.rar
+*.joblib
 .DS_Store
 Thumbs.db
 *.png

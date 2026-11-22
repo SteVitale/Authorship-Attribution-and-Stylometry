@@ -1,0 +1,20 @@
+{
+    "representation": "char_3gram",
+    "analyzer": "char",
+    "ngram_range": [
+        3,
+        3
+    ],
+    "lowercase": true,
+    "max_features": 12000,
+    "actual_features": 11875,
+    "min_df": 5,
+    "sublinear_tf": true,
+    "dtype": "float32",
+    "classifier": "not included",
+    "training_samples": 2430,
+    "validation_samples": 570,
+    "vocabulary_fitted_on": "training_only",
+    "test_set_used": false,
+    "random_seed": 42
+}

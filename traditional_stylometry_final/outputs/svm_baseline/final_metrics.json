@@ -1,0 +1,26 @@
+{
+    "model": "LinearSVC_char_4gram_12000",
+    "classifier": "LinearSVC",
+    "ngram_size": 4,
+    "feature_budget": 12000,
+    "svm_C": 1.0,
+    "max_iter": 50000,
+    "random_seed": 42,
+    "validation": {
+        "split": "validation",
+        "samples": 570,
+        "accuracy": 0.7491228070175439,
+        "macro_f1": 0.7254195896294271,
+        "weighted_f1": 0.7254195896294272,
+        "balanced_accuracy": 0.7491228070175439
+    },
+    "test": {
+        "split": "test",
+        "samples": 1410,
+        "accuracy": 0.9148936170212766,
+        "macro_f1": 0.9130451162833826,
+        "weighted_f1": 0.9130451162833826,
+        "balanced_accuracy": 0.9148936170212766
+    },
+    "test_used_for_selection": false
+}

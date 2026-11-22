@@ -1,0 +1,571 @@
+true_author,predicted_author,correct
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Van Dyke, Henry",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Wilde, Oscar",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Wilde, Oscar",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Kipling, Rudyard",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Borrow, George",True
+"Borrow, George","Lang, Andrew",False
+"Borrow, George","Stevenson, Robert Louis",False
+"Borrow, George","Stevenson, Robert Louis",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Kipling, Rudyard",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Lang, Andrew",False
+"Borrow, George","Borrow, George",True
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Schiller, Friedrich",False
+"Borrow, George","Kipling, Rudyard",False
+"Borrow, George","Schiller, Friedrich",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Lang, Andrew",False
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Stevenson, Robert Louis",False
+"Chesterton, G. K. (Gilbert Keith)","Tagore, Rabindranath",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Lang, Andrew",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Stevenson, Robert Louis",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Lang, Andrew",False
+"Chesterton, G. K. (Gilbert Keith)","Wilde, Oscar",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Stevenson, Robert Louis",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Lang, Andrew",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Kipling, Rudyard",False
+"Chesterton, G. K. (Gilbert Keith)","Stevenson, Robert Louis",False
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Schiller, Friedrich",False
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Kipling, Rudyard","Kipling, Rudyard",True
+"Lang, Andrew","Stevenson, Robert Louis",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","Stevenson, Robert Louis",False
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","Stevenson, Robert Louis",False
+"Lang, Andrew","Stevenson, Robert Louis",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Van Dyke, Henry",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Wilde, Oscar",False
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Kipling, Rudyard",False
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Stevenson, Robert Louis",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","MacDonald, George",False
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Lang, Andrew",True
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Wilde, Oscar",False
+"Lang, Andrew","Van Dyke, Henry",False
+"Lang, Andrew","Schiller, Friedrich",False
+"Lang, Andrew","Van Dyke, Henry",False
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","Van Dyke, Henry",False
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","MacDonald, George",True
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","Schiller, Friedrich",False
+"MacDonald, George","Schiller, Friedrich",False
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Schiller, Friedrich","Schiller, Friedrich",True
+"Stevenson, Robert Louis","Van Dyke, Henry",False
+"Stevenson, Robert Louis","Kipling, Rudyard",False
+"Stevenson, Robert Louis","Van Dyke, Henry",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Van Dyke, Henry",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Van Dyke, Henry",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Kipling, Rudyard",False
+"Stevenson, Robert Louis","Kipling, Rudyard",False
+"Stevenson, Robert Louis","Kipling, Rudyard",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Van Dyke, Henry",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Schiller, Friedrich",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Tagore, Rabindranath",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Tagore, Rabindranath",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Kipling, Rudyard",False
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Tagore, Rabindranath","Tagore, Rabindranath",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Kipling, Rudyard",False
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Schiller, Friedrich",False
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Kipling, Rudyard",False
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Van Dyke, Henry","Van Dyke, Henry",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Schiller, Friedrich",False
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Schiller, Friedrich",False
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Schiller, Friedrich",False
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Van Dyke, Henry",False
+"Wilde, Oscar","Schiller, Friedrich",False
+"Wilde, Oscar","Schiller, Friedrich",False
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Kipling, Rudyard",False
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True
+"Wilde, Oscar","Wilde, Oscar",True

@@ -1,0 +1,28 @@
+{
+    "ngram_sizes": [
+        3,
+        4,
+        5
+    ],
+    "feature_budgets": [
+        3000,
+        5000,
+        8000,
+        12000
+    ],
+    "min_df": 5,
+    "lowercase": true,
+    "classifier": "LinearSVC",
+    "svm_C": 1.0,
+    "max_iter": 50000,
+    "random_seed": 42,
+    "training_genres": [
+        "fiction",
+        "drama",
+        "letters"
+    ],
+    "validation_genre": "poetry",
+    "test_genre": "nonfiction",
+    "test_set_used": false,
+    "vocabulary_fitted_on": "training_only"
+}

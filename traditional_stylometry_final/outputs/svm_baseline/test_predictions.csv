@@ -1,0 +1,1411 @@
+true_author,predicted_author,correct,book_id,chunk_id,genre
+"Borrow, George","Borrow, George",True,29469,0,nonfiction
+"Borrow, George","Borrow, George",True,29469,4,nonfiction
+"Borrow, George","Borrow, George",True,29469,8,nonfiction
+"Borrow, George","Borrow, George",True,33336,0,nonfiction
+"Borrow, George","Borrow, George",True,33336,4,nonfiction
+"Borrow, George","Borrow, George",True,33336,7,nonfiction
+"Borrow, George","Borrow, George",True,33336,11,nonfiction
+"Borrow, George","Borrow, George",True,415,0,nonfiction
+"Borrow, George","Borrow, George",True,415,3,nonfiction
+"Borrow, George","Borrow, George",True,415,7,nonfiction
+"Borrow, George","Borrow, George",True,415,10,nonfiction
+"Borrow, George","Borrow, George",True,415,14,nonfiction
+"Borrow, George","Borrow, George",True,415,17,nonfiction
+"Borrow, George","Borrow, George",True,415,20,nonfiction
+"Borrow, George","Borrow, George",True,415,24,nonfiction
+"Borrow, George","Borrow, George",True,415,27,nonfiction
+"Borrow, George","Borrow, George",True,415,31,nonfiction
+"Borrow, George","Borrow, George",True,415,34,nonfiction
+"Borrow, George","Borrow, George",True,415,37,nonfiction
+"Borrow, George","Borrow, George",True,415,41,nonfiction
+"Borrow, George","Borrow, George",True,415,44,nonfiction
+"Borrow, George","Borrow, George",True,415,47,nonfiction
+"Borrow, George","Borrow, George",True,415,51,nonfiction
+"Borrow, George","Borrow, George",True,415,54,nonfiction
+"Borrow, George","Borrow, George",True,415,58,nonfiction
+"Borrow, George","Borrow, George",True,415,61,nonfiction
+"Borrow, George","Borrow, George",True,415,64,nonfiction
+"Borrow, George","Borrow, George",True,415,68,nonfiction
+"Borrow, George","Borrow, George",True,415,71,nonfiction
+"Borrow, George","Borrow, George",True,415,75,nonfiction
+"Borrow, George","Borrow, George",True,415,78,nonfiction
+"Borrow, George","Borrow, George",True,415,81,nonfiction
+"Borrow, George","Borrow, George",True,415,85,nonfiction
+"Borrow, George","Borrow, George",True,415,88,nonfiction
+"Borrow, George","Borrow, George",True,415,92,nonfiction
+"Borrow, George","Borrow, George",True,415,95,nonfiction
+"Borrow, George","Borrow, George",True,415,98,nonfiction
+"Borrow, George","Borrow, George",True,415,102,nonfiction
+"Borrow, George","Borrow, George",True,415,105,nonfiction
+"Borrow, George","Borrow, George",True,415,108,nonfiction
+"Borrow, George","Borrow, George",True,415,112,nonfiction
+"Borrow, George","Borrow, George",True,415,115,nonfiction
+"Borrow, George","Borrow, George",True,415,119,nonfiction
+"Borrow, George","Borrow, George",True,415,122,nonfiction
+"Borrow, George","Borrow, George",True,415,125,nonfiction
+"Borrow, George","Borrow, George",True,415,129,nonfiction
+"Borrow, George","Borrow, George",True,415,132,nonfiction
+"Borrow, George","Borrow, George",True,415,136,nonfiction
+"Borrow, George","Borrow, George",True,415,139,nonfiction
+"Borrow, George","Borrow, George",True,415,142,nonfiction
+"Borrow, George","Borrow, George",True,415,146,nonfiction
+"Borrow, George","Borrow, George",True,415,149,nonfiction
+"Borrow, George","Borrow, George",True,415,153,nonfiction
+"Borrow, George","Borrow, George",True,415,156,nonfiction
+"Borrow, George","Borrow, George",True,415,159,nonfiction
+"Borrow, George","Borrow, George",True,415,163,nonfiction
+"Borrow, George","Borrow, George",True,415,166,nonfiction
+"Borrow, George","Borrow, George",True,415,170,nonfiction
+"Borrow, George","Borrow, George",True,415,173,nonfiction
+"Borrow, George","Borrow, George",True,415,176,nonfiction
+"Borrow, George","Borrow, George",True,415,180,nonfiction
+"Borrow, George","Borrow, George",True,415,183,nonfiction
+"Borrow, George","Borrow, George",True,415,186,nonfiction
+"Borrow, George","Borrow, George",True,415,190,nonfiction
+"Borrow, George","Borrow, George",True,415,193,nonfiction
+"Borrow, George","Borrow, George",True,415,197,nonfiction
+"Borrow, George","Borrow, George",True,415,200,nonfiction
+"Borrow, George","Borrow, George",True,415,203,nonfiction
+"Borrow, George","Borrow, George",True,415,207,nonfiction
+"Borrow, George","Borrow, George",True,415,210,nonfiction
+"Borrow, George","Borrow, George",True,415,214,nonfiction
+"Borrow, George","Borrow, George",True,415,217,nonfiction
+"Borrow, George","Borrow, George",True,648,0,nonfiction
+"Borrow, George","Borrow, George",True,648,3,nonfiction
+"Borrow, George","Borrow, George",True,648,7,nonfiction
+"Borrow, George","Borrow, George",True,648,10,nonfiction
+"Borrow, George","Borrow, George",True,648,14,nonfiction
+"Borrow, George","Borrow, George",True,648,17,nonfiction
+"Borrow, George","Borrow, George",True,648,20,nonfiction
+"Borrow, George","Borrow, George",True,648,24,nonfiction
+"Borrow, George","Borrow, George",True,648,27,nonfiction
+"Borrow, George","Borrow, George",True,648,30,nonfiction
+"Borrow, George","Borrow, George",True,648,34,nonfiction
+"Borrow, George","Borrow, George",True,648,37,nonfiction
+"Borrow, George","Borrow, George",True,648,41,nonfiction
+"Borrow, George","Borrow, George",True,648,44,nonfiction
+"Borrow, George","Borrow, George",True,648,47,nonfiction
+"Borrow, George","Borrow, George",True,648,51,nonfiction
+"Borrow, George","Borrow, George",True,648,54,nonfiction
+"Borrow, George","Borrow, George",True,648,58,nonfiction
+"Borrow, George","Borrow, George",True,648,61,nonfiction
+"Borrow, George","Borrow, George",True,648,64,nonfiction
+"Borrow, George","Borrow, George",True,648,68,nonfiction
+"Borrow, George","Borrow, George",True,648,71,nonfiction
+"Borrow, George","Borrow, George",True,648,74,nonfiction
+"Borrow, George","Borrow, George",True,648,78,nonfiction
+"Borrow, George","Borrow, George",True,648,81,nonfiction
+"Borrow, George","Borrow, George",True,648,85,nonfiction
+"Borrow, George","Borrow, George",True,648,88,nonfiction
+"Borrow, George","Borrow, George",True,648,91,nonfiction
+"Borrow, George","Borrow, George",True,648,95,nonfiction
+"Borrow, George","Borrow, George",True,648,98,nonfiction
+"Borrow, George","Borrow, George",True,648,101,nonfiction
+"Borrow, George","Borrow, George",True,648,105,nonfiction
+"Borrow, George","Borrow, George",True,648,108,nonfiction
+"Borrow, George","Borrow, George",True,648,112,nonfiction
+"Borrow, George","Borrow, George",True,648,115,nonfiction
+"Borrow, George","Borrow, George",True,648,118,nonfiction
+"Borrow, George","Borrow, George",True,648,122,nonfiction
+"Borrow, George","Borrow, George",True,648,125,nonfiction
+"Borrow, George","Borrow, George",True,648,129,nonfiction
+"Borrow, George","Borrow, George",True,648,132,nonfiction
+"Borrow, George","Borrow, George",True,648,135,nonfiction
+"Borrow, George","Borrow, George",True,648,139,nonfiction
+"Borrow, George","Borrow, George",True,648,142,nonfiction
+"Borrow, George","Borrow, George",True,648,145,nonfiction
+"Borrow, George","Borrow, George",True,648,149,nonfiction
+"Borrow, George","Borrow, George",True,648,152,nonfiction
+"Borrow, George","Borrow, George",True,648,156,nonfiction
+"Borrow, George","Borrow, George",True,648,159,nonfiction
+"Borrow, George","Borrow, George",True,648,162,nonfiction
+"Borrow, George","Borrow, George",True,648,166,nonfiction
+"Borrow, George","Borrow, George",True,648,169,nonfiction
+"Borrow, George","Borrow, George",True,648,172,nonfiction
+"Borrow, George","Borrow, George",True,648,176,nonfiction
+"Borrow, George","Borrow, George",True,648,179,nonfiction
+"Borrow, George","Borrow, George",True,648,183,nonfiction
+"Borrow, George","Borrow, George",True,648,186,nonfiction
+"Borrow, George","Borrow, George",True,648,189,nonfiction
+"Borrow, George","Borrow, George",True,648,193,nonfiction
+"Borrow, George","Borrow, George",True,648,196,nonfiction
+"Borrow, George","Borrow, George",True,648,200,nonfiction
+"Borrow, George","Borrow, George",True,648,203,nonfiction
+"Borrow, George","Borrow, George",True,648,206,nonfiction
+"Borrow, George","Borrow, George",True,648,210,nonfiction
+"Borrow, George","Borrow, George",True,648,213,nonfiction
+"Borrow, George","Borrow, George",True,648,216,nonfiction
+"Borrow, George","Borrow, George",True,648,220,nonfiction
+"Borrow, George","Borrow, George",True,648,223,nonfiction
+"Borrow, George","Borrow, George",True,648,227,nonfiction
+"Borrow, George","Borrow, George",True,648,230,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,14,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,19,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,24,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,29,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,34,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,39,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,44,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,48,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,53,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11505,58,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False,11560,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,11560,11,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12245,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12245,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12245,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12245,16,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12245,21,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Borrow, George",False,12245,26,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,12491,25,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,11,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,16,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,22,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,27,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,33,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,14203,38,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,25,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,30,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,34,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,39,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,44,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,49,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,54,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,1717,59,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,26,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,31,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,18639,36,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Stevenson, Robert Louis",False,18639,41,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,26,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,31,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,36,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,41,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,19535,46,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Van Dyke, Henry",False,19535,51,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,26,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,31,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,36,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,41,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,46,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2015,51,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,25,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,30,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,34,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,39,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,44,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,49,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,54,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,20897,59,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,16,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,21,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,26,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,2134,31,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,25,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,30,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,35,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,40,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,44,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,49,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,54,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,59,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,64,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,69,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,74,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,79,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,84,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,27250,89,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,25,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,30,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,35,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,40,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,45,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,50,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,8092,55,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,0,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,5,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,10,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,15,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,20,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,24,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,29,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,34,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,39,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,44,nonfiction
+"Chesterton, G. K. (Gilbert Keith)","Chesterton, G. K. (Gilbert Keith)",True,9656,49,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,0,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,2,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,4,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,6,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,9,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,11,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,13,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,15,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,17,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,19,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,21,nonfiction
+"Kipling, Rudyard","Lang, Andrew",False,17689,23,nonfiction
+"Kipling, Rudyard","Van Dyke, Henry",False,17689,26,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,28,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,17689,30,nonfiction
+"Kipling, Rudyard","Schiller, Friedrich",False,17689,32,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,0,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,2,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,4,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,6,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,8,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,10,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,12,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,14,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,16,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,18,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,20,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,22,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,24,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,26,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,28,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,30,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,32,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,34,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,37,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,39,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,41,nonfiction
+"Kipling, Rudyard","Borrow, George",False,32977,43,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,45,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,47,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,49,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,51,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,53,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,55,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,57,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,59,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,61,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,63,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,65,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,67,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,69,nonfiction
+"Kipling, Rudyard","Van Dyke, Henry",False,32977,71,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,73,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,75,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,77,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,79,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,81,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,83,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,85,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,87,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,89,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,91,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,93,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,95,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,97,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,99,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,101,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,103,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,106,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,108,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,110,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,112,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,114,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,116,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,118,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,120,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,122,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,124,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,126,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,128,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,130,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,132,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,134,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,136,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,138,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,140,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,142,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,144,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,146,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,148,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,150,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,152,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,154,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,156,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,158,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,160,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,162,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,164,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,166,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,168,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,170,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,172,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,174,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,177,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,179,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,181,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,183,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,185,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,187,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,189,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,191,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,193,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,195,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,197,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,199,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,201,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,203,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,205,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,207,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,209,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,32977,211,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,0,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,2,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,4,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,6,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,9,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,11,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,53507,13,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,0,nonfiction
+"Kipling, Rudyard","Van Dyke, Henry",False,977,2,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,4,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,6,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,9,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,11,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,13,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,15,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,17,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,20,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,22,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,24,nonfiction
+"Kipling, Rudyard","Kipling, Rudyard",True,977,26,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,7,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,22,nonfiction
+"Lang, Andrew","Borrow, George",False,12353,30,nonfiction
+"Lang, Andrew","Chesterton, G. K. (Gilbert Keith)",False,12353,37,nonfiction
+"Lang, Andrew","Tagore, Rabindranath",False,12353,45,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,52,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,60,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,67,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,74,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,82,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,89,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,97,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,104,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,112,nonfiction
+"Lang, Andrew","Lang, Andrew",True,12353,119,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1395,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1395,8,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,1395,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1395,22,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1395,30,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1594,0,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,1594,8,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,1594,16,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1594,24,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,1594,33,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1594,41,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,1594,49,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1594,57,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,8,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,23,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,31,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,38,nonfiction
+"Lang, Andrew","Kipling, Rudyard",False,15955,46,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,15955,54,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,15955,62,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,69,nonfiction
+"Lang, Andrew","Lang, Andrew",True,15955,77,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,8,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,23,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,31,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,38,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,46,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,54,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,62,nonfiction
+"Lang, Andrew","Lang, Andrew",True,18679,69,nonfiction
+"Lang, Andrew","Kipling, Rudyard",False,18679,77,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,1994,0,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,1994,8,nonfiction
+"Lang, Andrew","Borrow, George",False,1994,16,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,1994,24,nonfiction
+"Lang, Andrew","Schiller, Friedrich",False,1994,32,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,1994,39,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1994,47,nonfiction
+"Lang, Andrew","Lang, Andrew",True,1994,55,nonfiction
+"Lang, Andrew","Schiller, Friedrich",False,1994,63,nonfiction
+"Lang, Andrew","Borrow, George",False,1994,71,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,0,nonfiction
+"Lang, Andrew","Borrow, George",False,2073,8,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,23,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,30,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,38,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,45,nonfiction
+"Lang, Andrew","Chesterton, G. K. (Gilbert Keith)",False,2073,53,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,60,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,68,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,75,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2073,83,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2444,0,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,2444,8,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2444,15,nonfiction
+"Lang, Andrew","Borrow, George",False,2444,22,nonfiction
+"Lang, Andrew","Lang, Andrew",True,2444,30,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3319,0,nonfiction
+"Lang, Andrew","Wilde, Oscar",False,3319,8,nonfiction
+"Lang, Andrew","Wilde, Oscar",False,3319,16,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3319,25,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,3319,33,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3654,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3654,8,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,3654,16,nonfiction
+"Lang, Andrew","Chesterton, G. K. (Gilbert Keith)",False,3654,24,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3654,31,nonfiction
+"Lang, Andrew","Lang, Andrew",True,3654,39,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,3654,47,nonfiction
+"Lang, Andrew","Borrow, George",False,3654,55,nonfiction
+"Lang, Andrew","Lang, Andrew",True,4088,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,4088,9,nonfiction
+"Lang, Andrew","Borrow, George",False,4088,18,nonfiction
+"Lang, Andrew","Lang, Andrew",True,4088,26,nonfiction
+"Lang, Andrew","Lang, Andrew",True,4088,35,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,7,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,14,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,22,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,29,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,36,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,43,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,50,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,58,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,65,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,72,nonfiction
+"Lang, Andrew","Schiller, Friedrich",False,42910,79,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,86,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,93,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,42910,101,nonfiction
+"Lang, Andrew","Lang, Andrew",True,42910,108,nonfiction
+"Lang, Andrew","Stevenson, Robert Louis",False,42910,115,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,8,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,23,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,30,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,38,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,45,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,53,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,60,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,68,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,75,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,83,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,90,nonfiction
+"Lang, Andrew","Lang, Andrew",True,45896,98,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,0,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,8,nonfiction
+"Lang, Andrew","Van Dyke, Henry",False,7972,15,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,23,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,31,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,38,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,46,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,54,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,61,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,69,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,77,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,84,nonfiction
+"Lang, Andrew","Lang, Andrew",True,7972,92,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,0,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,3,nonfiction
+"MacDonald, George","Borrow, George",False,10375,6,nonfiction
+"MacDonald, George","Borrow, George",False,10375,8,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,11,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,14,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,17,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,20,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,23,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,25,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,28,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,31,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,34,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,37,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,40,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,42,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,45,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,48,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,51,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,54,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,56,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,59,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,62,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,65,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,68,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,10375,71,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,73,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,76,nonfiction
+"MacDonald, George","MacDonald, George",True,10375,79,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,0,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,3,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,6,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,9,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,12,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,15,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,18,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,21,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,24,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,26,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,29,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,32,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,35,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,38,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,41,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,44,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,47,nonfiction
+"MacDonald, George","MacDonald, George",True,14453,50,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,0,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,3,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,6,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,8,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,11,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,14,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,17,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,20,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,22,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,25,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,28,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,31,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,34,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,36,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,39,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,42,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,45,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,48,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,50,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,53,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,56,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,59,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,62,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,64,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,67,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,70,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,73,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,76,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,78,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,81,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,84,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,87,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,90,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,93,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,95,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,98,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,101,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,104,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,107,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,109,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,112,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,115,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,118,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,121,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,123,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,126,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,129,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,132,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,135,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,137,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,140,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,143,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,146,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,149,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,151,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,154,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,157,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,160,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,163,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,165,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,168,nonfiction
+"MacDonald, George","MacDonald, George",True,9057,171,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,0,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,3,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,6,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,8,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,11,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,14,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,17,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,20,nonfiction
+"MacDonald, George","Borrow, George",False,9393,22,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,25,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,28,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,31,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,34,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,36,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,39,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,42,nonfiction
+"MacDonald, George","Schiller, Friedrich",False,9393,45,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,48,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,51,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,53,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,56,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,59,nonfiction
+"MacDonald, George","Stevenson, Robert Louis",False,9393,62,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,65,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,67,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,70,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,73,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,76,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,79,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,81,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,84,nonfiction
+"MacDonald, George","MacDonald, George",True,9393,87,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,0,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,3,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,6,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,9,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,12,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,15,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,18,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,21,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,24,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,27,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,30,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,33,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,36,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,39,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,42,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,45,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,48,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,51,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,54,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,57,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,60,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,63,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,66,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,69,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,72,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,75,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,78,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,81,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,84,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,87,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,90,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,93,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,96,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,99,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,102,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,105,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,108,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,111,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,114,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,117,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,120,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,123,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,126,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,129,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,132,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,566,135,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,0,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,3,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,6,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,9,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,12,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,15,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,18,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,21,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,24,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,27,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,30,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,33,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,36,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,39,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,42,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,45,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,48,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,51,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,54,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,57,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,60,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,63,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,66,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,68,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,71,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,74,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,77,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,80,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,83,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,86,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,89,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,92,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,95,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,98,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,101,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,104,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,107,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,110,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,113,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,116,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,119,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,122,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,125,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,128,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,131,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6775,134,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,0,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,3,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,6,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,9,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,12,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,15,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,18,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,21,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,24,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,27,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,30,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,33,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,36,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,39,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,42,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,45,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,48,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,51,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,54,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,57,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,60,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,64,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,67,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,70,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,73,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,76,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,79,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,82,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,85,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,88,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,91,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,94,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,97,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,100,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,103,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,106,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,109,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,112,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,115,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,118,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6780,121,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,0,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,3,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,6,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,9,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,12,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,15,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,18,nonfiction
+"Schiller, Friedrich","Schiller, Friedrich",True,6799,21,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,11,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,17,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,23,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,29,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,280,34,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,280,40,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,280,46,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,280,52,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,280,57,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,280,63,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,11,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,17,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,23,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,28,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,34,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,40,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,45,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,381,51,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,382,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,382,7,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,382,13,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,382,20,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,12,nonfiction
+"Stevenson, Robert Louis","Chesterton, G. K. (Gilbert Keith)",False,386,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,24,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,36,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,42,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,386,48,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,0,nonfiction
+"Stevenson, Robert Louis","Chesterton, G. K. (Gilbert Keith)",False,425,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,11,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,17,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,22,nonfiction
+"Stevenson, Robert Louis","Chesterton, G. K. (Gilbert Keith)",False,425,28,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,33,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,39,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,44,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,50,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,55,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,61,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,66,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,72,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,77,nonfiction
+"Stevenson, Robert Louis","Van Dyke, Henry",False,425,83,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,88,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,425,94,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,11,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,17,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,22,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,28,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,33,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,39,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,44,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,50,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,56,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,61,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,67,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,72,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,78,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,83,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,89,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,94,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,464,100,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,492,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,492,7,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,492,13,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,492,20,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,12,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,24,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,516,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,0,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,534,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,12,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,24,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,534,36,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,7,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,13,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,20,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,26,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,535,33,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,12,nonfiction
+"Stevenson, Robert Louis","Van Dyke, Henry",False,536,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,24,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,36,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,42,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,48,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,54,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,536,60,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,12,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,24,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,36,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,42,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,48,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,54,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,614,60,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,11,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,17,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,23,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,28,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,34,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,40,nonfiction
+"Stevenson, Robert Louis","Van Dyke, Henry",False,627,45,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,51,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,57,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,62,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,627,68,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,0,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,6,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,12,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,18,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,24,nonfiction
+"Stevenson, Robert Louis","Lang, Andrew",False,698,30,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,36,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,42,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,48,nonfiction
+"Stevenson, Robert Louis","Stevenson, Robert Louis",True,698,54,nonfiction
+"Stevenson, Robert Louis","Borrow, George",False,698,60,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,0,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,1,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,2,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,3,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,4,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,5,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,6,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,7,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,8,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,9,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,10,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,11,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,12,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,13,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,14,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,15,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,16,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,17,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,18,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,19,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,20,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,21,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,22,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,23,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,24,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,25,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,26,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,27,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,28,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,29,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,31,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,32,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,33,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,34,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,35,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,36,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,37,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,38,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,39,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,40,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,41,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,42,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,43,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,44,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,45,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,46,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,47,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,48,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,49,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,50,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,51,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,52,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,53,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,54,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,55,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,56,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,57,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,58,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,59,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,22217,60,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,0,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,1,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,2,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,3,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,4,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,5,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,6,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,7,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,8,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,9,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,10,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,11,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,12,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,13,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,14,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,15,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,16,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,17,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,18,nonfiction
+"Tagore, Rabindranath","Van Dyke, Henry",False,23136,19,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,20,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,21,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,22,nonfiction
+"Tagore, Rabindranath","Van Dyke, Henry",False,23136,23,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,24,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,25,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,26,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,27,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,28,nonfiction
+"Tagore, Rabindranath","Van Dyke, Henry",False,23136,29,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,30,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,31,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,32,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,33,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,34,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,35,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,23136,36,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,0,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,1,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,2,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,3,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,4,nonfiction
+"Tagore, Rabindranath","Van Dyke, Henry",False,33131,5,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,33131,6,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,0,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,1,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,2,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,3,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,4,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,5,nonfiction
+"Tagore, Rabindranath","Van Dyke, Henry",False,6842,6,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,7,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,8,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,9,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,10,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,11,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,12,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,13,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,14,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,15,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,16,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,17,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,18,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,19,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,20,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,21,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,22,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,23,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,24,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,25,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,26,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,27,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,28,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,29,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,30,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,31,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,32,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,33,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,34,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,35,nonfiction
+"Tagore, Rabindranath","Tagore, Rabindranath",True,6842,36,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,0,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,2,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,3,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,5,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,7,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,8,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,10,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,11,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,13,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,15,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,16,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,18,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,20,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,21,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,23,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,24,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,26,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,28,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,29,nonfiction
+"Van Dyke, Henry","Kipling, Rudyard",False,1562,31,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,33,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,34,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,36,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,37,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,39,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,41,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,42,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,44,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,46,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,47,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,49,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,50,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,52,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,54,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,55,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,1562,57,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,0,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,2,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,3,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,5,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,7,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,8,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,10,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,12,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,13,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,15,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,16,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,18,nonfiction
+"Van Dyke, Henry","Stevenson, Robert Louis",False,24285,20,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,21,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,23,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,25,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,26,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,28,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,30,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,31,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,33,nonfiction
+"Van Dyke, Henry","Kipling, Rudyard",False,24285,35,nonfiction
+"Van Dyke, Henry","Kipling, Rudyard",False,24285,36,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,38,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,40,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,41,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,43,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,44,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,46,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,48,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,49,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,51,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,53,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,54,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,24285,56,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,0,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,2,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,3,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,5,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,7,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,8,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,10,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,12,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,13,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,15,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,17,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,18,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,20,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,22,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,23,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,25,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,26,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,28,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,30,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,31,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,33,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,35,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,36,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,38,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,40,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,41,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,43,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,45,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,46,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,48,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,50,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,51,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,29314,53,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,0,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,2,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,3,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,5,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,7,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,8,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,10,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,12,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,13,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,15,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,17,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,18,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,20,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,22,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,23,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,25,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,27,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,28,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,30,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,32,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,33,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,35,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,37,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,38,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,40,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,42,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,43,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,45,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,47,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,48,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,50,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,52,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,53,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,55,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,57,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,58,nonfiction
+"Van Dyke, Henry","Van Dyke, Henry",True,41862,60,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,0,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,1,nonfiction
+"Wilde, Oscar","MacDonald, George",False,2061,2,nonfiction
+"Wilde, Oscar","MacDonald, George",False,2061,4,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,5,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,6,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,7,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,9,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,10,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,2061,11,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,0,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,1,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,2,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,4,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,5,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,6,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,30191,7,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,8,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,9,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,10,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,12,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,13,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,14,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,15,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,16,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,18,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,19,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,20,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,21,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,22,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,30191,23,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,24,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,26,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,27,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,28,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,29,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,30,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,32,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,33,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,34,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,35,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,36,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,37,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,38,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,40,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,41,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,42,nonfiction
+"Wilde, Oscar","Borrow, George",False,30191,43,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,30191,44,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,46,nonfiction
+"Wilde, Oscar","Van Dyke, Henry",False,30191,47,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,48,nonfiction
+"Wilde, Oscar","Stevenson, Robert Louis",False,30191,49,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,30191,50,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,51,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,52,nonfiction
+"Wilde, Oscar","Van Dyke, Henry",False,30191,54,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,55,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,30191,56,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,30191,57,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,58,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,60,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,61,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,62,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,30191,63,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,0,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,1,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,2,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,4,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,5,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,6,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,7,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,8,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,9,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,11,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,12,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,13,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,14,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,15,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,17,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,18,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,19,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,20,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,21,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,23,nonfiction
+"Wilde, Oscar","Borrow, George",False,33979,24,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,25,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,26,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,27,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,28,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,30,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,31,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,33979,32,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,41806,0,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,41806,1,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,41806,3,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,41806,4,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,0,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,774,1,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,774,2,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,3,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,774,5,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,774,6,nonfiction
+"Wilde, Oscar","Lang, Andrew",False,774,7,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,8,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,9,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,10,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,12,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,13,nonfiction
+"Wilde, Oscar","Van Dyke, Henry",False,774,14,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,15,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,16,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,17,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,19,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,20,nonfiction
+"Wilde, Oscar","Van Dyke, Henry",False,774,21,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,22,nonfiction
+"Wilde, Oscar","Chesterton, G. K. (Gilbert Keith)",False,774,23,nonfiction
+"Wilde, Oscar","Van Dyke, Henry",False,774,24,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,26,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,27,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,28,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,29,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,30,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,31,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,33,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,34,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,35,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,36,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,37,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,38,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,40,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,41,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,42,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,43,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,44,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,45,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,47,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,48,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,49,nonfiction
+"Wilde, Oscar","Wilde, Oscar",True,774,50,nonfiction

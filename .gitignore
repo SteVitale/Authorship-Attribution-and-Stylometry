@@ -14,3 +14,19 @@ env/
 Thumbs.db
 *.png
 *.npz
+# Generated traditional stylometry artifacts
+*.joblib
+# Temporary editor backup files
+*.save
+# Include traditional stylometry experiment results
+!traditional_stylometry_final/outputs/character_ngram_comparison.csv
+!traditional_stylometry_final/outputs/text_cleaning_comparison.csv
+
+# Include exported feature metadata and labels
+!traditional_stylometry_final/outputs/final_features/train_metadata.csv
+!traditional_stylometry_final/outputs/final_features/validation_metadata.csv
+!traditional_stylometry_final/outputs/final_features/class_labels.csv
+
+# Include feature names and target labels
+!traditional_stylometry_final/outputs/final_features/char_*/feature_names.csv
+!traditional_stylometry_final/outputs/final_features/char_*/y_*.csv

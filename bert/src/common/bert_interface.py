@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from pathlib import Path
+
 import pandas as pd
 
 
@@ -26,5 +29,5 @@ class BertModel(ABC):
 
     @classmethod
     @abstractmethod
-    def load(cls, path: str | Path, data=None) -> "BertModel":
+    def load(cls, path: str | Path, data=None, config=None) -> "BertModel":
         """Load a previously fitted model from `path`."""

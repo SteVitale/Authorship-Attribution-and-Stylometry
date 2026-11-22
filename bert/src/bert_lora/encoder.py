@@ -1,4 +1,6 @@
 """LoRA-adapted BERT encoder that consumes token IDs from common.PlaceholderTokenizer."""
+from __future__ import annotations
+
 import torch
 import torch.nn as nn
 from peft import LoraConfig, get_peft_model
@@ -47,9 +49,16 @@ class Encoder(nn.Module):
         )
 
     def _pool(self, h: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+        h = h.float()  # pool in FP32 (also under fp16 autocast), like the frozen extractor
         if self.pooling == "cls":
             return h[:, 0]
-        mask = attention_mask.unsqueeze(-1).to(h.dtype)
+        # Mean over the TEXT tokens only: [CLS] (position 0) and [SEP] (last real token) are excluded,
+        # exactly as in the frozen model's embedding extraction.
+        text_mask = attention_mask.clone()
+        text_mask[:, 0] = 0
+        last = (attention_mask.sum(dim=1) - 1).clamp(min=0)
+        text_mask[torch.arange(text_mask.size(0), device=text_mask.device), last] = 0
+        mask = text_mask.unsqueeze(-1).to(h.dtype)
         return (h * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)
 
     def embed(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
@@ -59,7 +68,7 @@ class Encoder(nn.Module):
             output_hidden_states=True,
         )
         hidden_states = out.hidden_states
-        stacked = torch.stack([hidden_states[idx] for idx in self.layers], dim=0).mean(dim=0)
+        stacked = torch.stack([hidden_states[idx].float() for idx in self.layers], dim=0).mean(dim=0)
         return self._pool(stacked, attention_mask)
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:

@@ -1,4 +1,6 @@
 """All settings of the pipeline in one place."""
+from __future__ import annotations
+
 import itertools
 from dataclasses import dataclass, field
 
@@ -31,6 +33,11 @@ class Config:
     #   ("train",)              -> TR only (simple, the model never sees VL)
     #   ("train", "validation") -> refit on TR + VL (more data); switch with --refit-on-val
     final_train_splits: tuple = ("train",)
+
+    # CONTROL for the comparison with BertAA. None = the SVM is fitted on 100% of the training books (default).
+    # A number r in (0, 1) = fit the SVM ONLY on the training books that BertAA would give to its SVM head with
+    # svm_ratio=r (same function `common.splits.split_books`, same `seed`). Use it with --frozen-svm-ratio.
+    fit_book_ratio: float | None = None
 
     # --- Frozen encoder (never tuned) ----------------------------------------
     model_name: str = "bert-base-cased"
@@ -106,6 +113,8 @@ class Config:
             raise ValueError("only \"MASK\" can be None (= the encoder's special mask token)")
         if any(not 1 <= int(c) <= 510 for c in self.grid["chunk_size"]):
             raise ValueError("chunk_size must be between 1 and 510 (BERT limit of 512 minus [CLS]/[SEP])")
+        if self.fit_book_ratio is not None and not 0.0 < float(self.fit_book_ratio) < 1.0:
+            raise ValueError("fit_book_ratio must be None or strictly between 0 and 1")
         if any(float(c) <= 0 for c in self.grid["C"]):
             raise ValueError("C must be > 0")
         for axis in self.condition_axes:

@@ -13,13 +13,13 @@ import joblib
 import numpy as np
 import pandas as pd
 import torch
-from scipy.stats import binomtest
-from sklearn.metrics import confusion_matrix
 from transformers import AutoModel
 
 from bert.src.common.bert_interface import BertModel
 from bert.src.common.chunking import chunk_documents
 from bert.src.common.data import check_consistency, check_split_design, read_documents
+from bert.src.common.reporting import confusion_df as _confusion_df, mcnemar_exact as _mcnemar_exact
+from bert.src.common.splits import split_books
 from bert.src.common.tokenization import PlaceholderTokenizer
 from bert.src.bert_frozen.frozen_config import FEATURE_KEYS, PARAM_KEYS, POOLINGS, Config
 from bert.src.bert_frozen.frozen_svm import build_features, run_task
@@ -42,19 +42,6 @@ def _available_ram_gb() -> float:
     except OSError:
         pass
     return 4.0
-
-
-def _confusion_df(doc_true: np.ndarray, doc_pred: np.ndarray, authors: list[str]) -> pd.DataFrame:
-    cm = confusion_matrix(doc_true, doc_pred, labels=authors)
-    return pd.DataFrame(cm, index=authors, columns=authors)
-
-
-def _mcnemar_exact(correct_a: np.ndarray, correct_b: np.ndarray) -> tuple[int, int, float]:
-    b = int(np.sum(correct_a & ~correct_b))
-    c = int(np.sum(~correct_a & correct_b))
-    if b + c == 0:
-        return b, c, 1.0
-    return b, c, float(binomtest(b, b + c, 0.5).pvalue)
 
 
 # --------------------------------------------------------------------------
@@ -331,6 +318,10 @@ class FrozenBert(BertModel):
         docs = self.data[mask_mode]
         meta = self._chunk_meta(mask_mode, chunk_size)
         chunk_split = docs["split"].to_numpy()[meta["chunk_doc"]]
+        fit_mask = np.isin(chunk_split, list(fit_splits))
+        if self.config.fit_book_ratio is not None:
+            # CONTROL: fit only on the training books that BertAA gives to its SVM head (same function, same seed)
+            fit_mask &= self._svm_book_mask(docs)[meta["chunk_doc"]]
         return {
             "npz_path": str(self._cache_path(mask_mode, chunk_size, fp["pooling"])),
             "layer_group": fp["layer_group"],
@@ -339,12 +330,27 @@ class FrozenBert(BertModel):
             "genre": meta["genre"],
             "chunk_doc": meta["chunk_doc"],
             "authors": docs["author"].to_numpy(),
-            "fit_mask": np.isin(chunk_split, list(fit_splits)),
+            "fit_mask": fit_mask,
             "eval_mask": None if eval_split is None else chunk_split == eval_split,
             "jobs": jobs,
             "svm": (self.config.svm_tol, self.config.svm_max_iter, self.config.seed),
             "keep_model": keep_model,
         }
+
+    def _svm_book_mask(self, docs: pd.DataFrame) -> np.ndarray:
+        """Per document row: True if the document may be used to fit the SVM (control with `fit_book_ratio`).
+
+        Only TRAINING books are restricted; the other splits (e.g. VL when refitting on TR + VL) are kept whole.
+        """
+        train = docs[docs["split"] == "train"]
+        svm_books, report = split_books(train, self.config.fit_book_ratio, self.config.seed)
+        if not getattr(self, "_book_report_printed", False):
+            print(f"[control] SVM fitted on {len(svm_books)}/{len(train)} training books "
+                  f"(fit_book_ratio={self.config.fit_book_ratio}):\n{report.to_string(index=False)}", flush=True)
+            self._book_report_printed = True
+            Path(self.config.output_dir).mkdir(parents=True, exist_ok=True)
+            report.to_csv(Path(self.config.output_dir) / "svm_books_report.csv", index=False)
+        return ((docs["split"] != "train") | docs["doc_id"].isin(svm_books)).to_numpy()
 
     def _resolve_n_jobs(self, tasks: list) -> int:
         """`config.n_jobs` if set (> 0), otherwise as many workers as CPU AND free RAM allow."""
@@ -534,6 +540,9 @@ class FrozenBert(BertModel):
 
             authors = sorted(docs["author"].unique())
             _confusion_df(doc_true, doc_pred, authors).to_csv(out_dir / f"{tag}_confusion_{name}.csv")
+            pd.DataFrame({
+                "doc_id": docs["doc_id"].to_numpy()[ev_docs], "true_author": doc_true, "pred_author": doc_pred,
+            }).to_csv(out_dir / f"{tag}_predictions_{name}.csv", index=False)
             correct[name] = pd.Series(doc_true == doc_pred, index=docs["doc_id"].to_numpy()[ev_docs])
 
         summary_df = pd.DataFrame(results)

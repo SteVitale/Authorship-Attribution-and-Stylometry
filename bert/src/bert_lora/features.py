@@ -1,29 +1,26 @@
-"""Post-embedding transformations for BertAA (center -> scale_by_genre -> l2_normalize)."""
+"""Per-genre normalization of the embeddings, numerically identical to the frozen pipeline
+(`frozen_svm.build_features`): float32, divide by std only where std > 1e-8.
+
+L2 normalization is NOT here: as in the frozen model it is a step of the classifier pipeline
+(StandardScaler -> Normalizer -> LinearSVC, see `frozen_svm.build_classifier`).
+"""
+from __future__ import annotations
+
 import numpy as np
 
 
-def genre_normalize(X, genres, center: bool = False, scale_by_genre: bool = False, eps: float = 1e-8):
+def genre_normalize(x, genres, center: bool = False, scale_by_genre: bool = False) -> np.ndarray:
+    """Subtract (and optionally divide by the std of) the per-genre mean. `genres`: one label per row."""
     if scale_by_genre and not center:
         raise ValueError("scale_by_genre requires center=True")
-    if not center or genres is None:
-        return np.asarray(X, dtype=np.float64)
-    X_out = np.array(X, dtype=np.float64, copy=True)
-    g_arr = np.asarray(genres)
-    for g in np.unique(g_arr):
-        idx = g_arr == g
-        if not np.any(idx):
-            continue
-        X_out[idx] -= X_out[idx].mean(axis=0)
+    out = np.array(x, dtype=np.float32, copy=True)
+    if not center:
+        return out
+    genres = np.asarray(genres)
+    for g in np.unique(genres):
+        idx = genres == g
+        out[idx] -= out[idx].mean(axis=0, keepdims=True)
         if scale_by_genre:
-            X_out[idx] /= X_out[idx].std(axis=0) + eps
-    return X_out
-
-
-def unit_norm(X, eps: float = 1e-12):
-    X_arr = np.asarray(X, dtype=np.float64)
-    return X_arr / (np.linalg.norm(X_arr, axis=1, keepdims=True) + eps)
-
-
-def build_features(X, genres=None, center: bool = False, scale_by_genre: bool = False, l2_normalize: bool = False):
-    feats = genre_normalize(X, genres, center=center, scale_by_genre=scale_by_genre)
-    return unit_norm(feats) if l2_normalize else feats
+            std = out[idx].std(axis=0, keepdims=True)
+            out[idx] /= np.where(std > 1e-8, std, 1.0)
+    return out

@@ -31,6 +31,7 @@ import run  # noqa: F401  (adds the repo root to sys.path, so `bert.src...` is i
 
 ENCODER_KEYS = ("mask_mode", "chunk_size", "pooling", "layer_group")
 
+EXPANDED_C_GRID = [1e-4, 1e-3, 3e-3, 0.01, 0.1, 1.0, 3.0, 10.0]
 
 def _key(p) -> tuple:
     return (str(p["mask_mode"]), int(p["chunk_size"]), str(p["pooling"]), str(p["layer_group"]))
@@ -46,9 +47,18 @@ def load_allowlist(csv_path: str) -> set:
         raise ValueError(f"{csv_path} is empty")
     return allowed
 
-
-def restrict_encoder_points(allowed: set) -> None:
+def restrict_encoder_points(allowed: set, output_dir: str | None = None) -> None:
     from bert.src.bert_lora.config import LoraConfig
+
+    orig_post_init = LoraConfig.__post_init__
+
+    def patched_post_init(self):
+        orig_post_init(self)
+        self.grid["C"] = list(EXPANDED_C_GRID)
+        if output_dir is not None:
+            self.output_dir = str(output_dir)
+
+    LoraConfig.__post_init__ = patched_post_init
 
     original = LoraConfig.encoder_points
 
@@ -64,7 +74,7 @@ def restrict_encoder_points(allowed: set) -> None:
         yield from kept
 
     LoraConfig.encoder_points = restricted
-    print(f"[run_restricted] BertAA restricted to {len(allowed)} encoder settings:")
+    print(f"[run_restricted] BertAA restricted to {len(allowed)} encoder settings (C grid: {EXPANDED_C_GRID}):")
     for k in sorted(allowed):
         print("   ", dict(zip(ENCODER_KEYS, k)))
 
@@ -74,8 +84,10 @@ def main() -> None:
     parser.add_argument("--from-frozen", required=True, metavar="CSV",
                         help="CSV with columns mask_mode, chunk_size, pooling, layer_group "
                              "(typically <frozen_outputs>/checkpoint/best_params.csv)")
+    parser.add_argument("--output-dir", default=None,
+                        help="Override LoraConfig.output_dir before calling run.main()")
     own, rest = parser.parse_known_args()
-    restrict_encoder_points(load_allowlist(own.from_frozen))
+    restrict_encoder_points(load_allowlist(own.from_frozen), output_dir=own.output_dir)
     sys.argv = [sys.argv[0], *rest]
     run.main()
 

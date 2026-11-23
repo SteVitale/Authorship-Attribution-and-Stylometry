@@ -71,8 +71,11 @@ class Config:
 
 
     grid: dict = field(default_factory=lambda: {
+
+        # DATASET
+        "mask_mode": ["none", "ner", "content"], 
+
         # Encoder BERT (6 combinazioni totali invece di 24)
-        "mask_mode": ["none", "ner", "content"],
         "chunk_size": [510],
         "pooling": ["mean"],
         "layer_group": ["middle", "last"],

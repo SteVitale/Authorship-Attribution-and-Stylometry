@@ -27,15 +27,14 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import svm_config as config
 from bert.src.common.chunking import chunk_ids
-from bert.src.common.data import check_split_design, read_documents
-from bert.src.common.reporting import confusion_df
+from bert.src.common.data import check_split_design, list_documents
 from bert.src.bert_frozen.frozen_svm import evaluate_svm
 from extract_features import PUNCTUATION, SENTENCE_RE, WORD_RE
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Train and evaluate configured stylometric LinearSVC baselines."
+        description="Select and train configured stylometric LinearSVC baselines."
     )
     parser.add_argument(
         "--dry-run",
@@ -324,9 +323,8 @@ def run_experiments(
     chunk_splits = split_by_doc[chunk_doc]
     train_mask = chunk_splits == "train"
     validation_mask = chunk_splits == "validation"
-    test_mask = chunk_splits == "test"
-    if not train_mask.any() or not validation_mask.any() or not test_mask.any():
-        raise ValueError("Train, validation and test must all contain chunks")
+    if not train_mask.any() or not validation_mask.any():
+        raise ValueError("Train and validation must both contain chunks")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     all_search_rows = []
@@ -387,12 +385,6 @@ def run_experiments(
         final_fit_started = time.perf_counter()
         final_classifier.fit(x[final_mask], authors[chunk_doc[final_mask]])
         final_fit_seconds = time.perf_counter() - final_fit_started
-        test_metrics, test_docs, y_true, y_pred = evaluate_svm(
-            final_classifier,
-            x[test_mask],
-            chunk_doc[test_mask],
-            authors,
-        )
         name = experiment["name"]
         dump(
             {
@@ -400,7 +392,7 @@ def run_experiments(
                 "feature_specs": specs,
                 "configuration": experiment,
                 "best_validation": best,
-                "test_metrics": test_metrics,
+                "final_train_splits": config.FINAL_TRAIN_SPLITS,
             },
             output_dir / f"{name}.joblib",
         )
@@ -408,21 +400,15 @@ def run_experiments(
             "configuration": name,
             "n_features": x.shape[1],
             "selected_C": best["C"],
+            "final_train_splits": "+".join(config.FINAL_TRAIN_SPLITS),
             "validation_search_seconds": search_seconds,
             "candidate_fit_seconds": candidate_fit_seconds,
             "final_fit_seconds": final_fit_seconds,
             "training_total_seconds": candidate_fit_seconds + final_fit_seconds,
-            **test_metrics,
-        }]).to_csv(output_dir / f"{name}_test_results.csv", index=False)
-        prediction_ids = docs["doc_id"].to_numpy()[test_docs]
-        pd.DataFrame({
-            "doc_id": prediction_ids,
-            "true_author": y_true,
-            "pred_author": y_pred,
-        }).to_csv(output_dir / f"{name}_test_predictions.csv", index=False)
-        confusion_df(y_true, y_pred, sorted(docs["author"].unique())).to_csv(
-            output_dir / f"{name}_test_confusion.csv"
-        )
+            "validation_doc_macro_f1": best["doc_macro_f1"],
+            "validation_doc_acc": best["doc_acc"],
+            "validation_chunk_acc": best["chunk_acc"],
+        }]).to_csv(output_dir / f"{name}_results.csv", index=False)
         elapsed_seconds = time.perf_counter() - experiment_started
         timing_rows.append({
             "configuration": name,
@@ -431,11 +417,11 @@ def run_experiments(
             "candidate_fit_seconds": candidate_fit_seconds,
             "final_fit_seconds": final_fit_seconds,
             "training_total_seconds": candidate_fit_seconds + final_fit_seconds,
-            "total_seconds_including_evaluation_and_saving": elapsed_seconds,
+            "total_seconds_including_validation_and_saving": elapsed_seconds,
         })
         print(
-            f"[{name}] test doc macro-F1={test_metrics['doc_macro_f1']:.3f}, "
-            f"doc acc={test_metrics['doc_acc']:.3f}, chunk acc={test_metrics['chunk_acc']:.3f} | "
+            f"[{name}] selected C={best['C']:g}, validation doc macro-F1="
+            f"{best['doc_macro_f1']:.3f} | "
             f"validation search {search_seconds:.1f}s "
             f"({candidate_fit_seconds:.1f}s fitting candidates), "
             f"final fit {final_fit_seconds:.1f}s, "
@@ -460,8 +446,14 @@ def main() -> int:
         print("Dry run: no chunking, model fitting, or test evaluation performed.")
         return 0
 
-    docs = read_documents(args.masked_root, "none")
-    check_split_design(docs)
+    doc_files = list_documents(args.masked_root, "none")
+    check_split_design(doc_files)
+    docs = doc_files[doc_files["split"].isin(("train", "validation"))].copy()
+    paths = docs.pop("path")
+    docs["text"] = [
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in paths
+    ]
     chunks = tokenize_and_chunk_documents(docs)
     print(f"Prepared {len(chunks)} chunks from {len(docs)} documents.")
     matrix, feature_index = build_feature_matrix(chunks, specs)

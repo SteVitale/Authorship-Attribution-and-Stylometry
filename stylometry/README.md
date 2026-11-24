@@ -77,11 +77,12 @@ as tokens and counted separately.
 ## Extract features for the whole dataset without masking
 
 The dataset script uses only `dataset/masked_dataset/none`, concatenates its
-documents as one aggregate, and does not run NER or POS tagging:
+training documents as one aggregate, and does not run NER or POS tagging. This
+keeps validation and test out of feature-vocabulary selection:
 
 ```bash
 python stylometry/extract_dataset_features.py \
-  --output stylometry/dataset_none_features.json
+  --output stylometry/dataset_none_train_features.json
 ```
 
 For the full-dataset feature pool the defaults are `--min-count 2` and
@@ -91,7 +92,9 @@ The pool includes surface and lexical statistics, function-word counts,
 word 2-grams and character 3-, 4- and 5-grams. Word unigram counts are omitted
 to avoid overlap with function-word counts. Use `--max-features` or
 `--min-count` to adjust the pool. The previously generated
-`dataset_combined_features.json` is kept unchanged.
+`dataset_combined_features.json` and the earlier all-splits
+`dataset_none_features.json` are kept unchanged. The SVM configuration uses
+`dataset_none_train_features.json`.
 
 ## Stylometric LinearSVC experiments
 
@@ -106,14 +109,15 @@ document-level score aggregation:
 python stylometry/train_stylometric_svm.py --dry-run
 ```
 
-Remove `--dry-run` to run the validation search, refit each selected
-configuration on the configured training split, and evaluate on test. Results
-and serialized models are written to `stylometry/svm_outputs/`. The search
-selects `C` by validation document macro-F1, then document accuracy and chunk
-accuracy. Sparse count vectors use `StandardScaler(with_mean=False)` followed
-by `LinearSVC`. Unlike the BERT SVM, whose inputs are dense encoder embeddings,
-this SVM receives sparse vectors of selected character/word n-gram and
-stylometric feature counts; it does not load or run the BERT encoder. Per-C
-fit times are saved in `validation_search.csv`; per-configuration validation,
-candidate-fit, final-fit and total times are saved in `training_times.csv` and
-the corresponding test-results CSV.
+Remove `--dry-run` to run the validation search and refit each selected
+configuration on train+validation. The test split is not read, chunked or
+evaluated by this script. Results and serialized models are written to
+`stylometry/svm_outputs/`. The search selects `C` by validation document
+macro-F1, then document accuracy and chunk accuracy. Sparse count vectors use
+`StandardScaler(with_mean=False)` followed by `LinearSVC`. Unlike the BERT SVM,
+whose inputs are dense encoder embeddings, this SVM receives sparse vectors of
+selected character/word n-gram and stylometric feature counts; it does not
+load or run the BERT encoder. Per-C fit times are saved in
+`validation_search.csv`; per-configuration validation, candidate-fit,
+final-fit and total times are saved in `training_times.csv` and the
+corresponding results CSV.

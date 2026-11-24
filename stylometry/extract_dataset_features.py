@@ -37,8 +37,8 @@ def parse_args() -> argparse.Namespace:
         "-o",
         "--output",
         type=Path,
-        default=SCRIPT_DIR / "dataset_none_features.json",
-        help="JSON output for the none-mode feature pool",
+        default=SCRIPT_DIR / "dataset_none_train_features.json",
+        help="JSON output for the training-only none-mode feature pool",
     )
     parser.add_argument("--char-ngram", nargs="+", type=int, default=[3, 4, 5])
     parser.add_argument("--word-ngram", nargs="+", type=int, default=[1, 2])
@@ -48,7 +48,11 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def aggregate_documents(masked_root: Path, mode: str) -> tuple[str, int]:
+def aggregate_documents(
+    masked_root: Path,
+    mode: str,
+    splits: tuple[str, ...] = ("train",),
+) -> tuple[str, int]:
     manifest_path = masked_root / mode / "dataset_manifest.csv"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Manifest not found: {manifest_path}")
@@ -60,6 +64,7 @@ def aggregate_documents(masked_root: Path, mode: str) -> tuple[str, int]:
     )
     if "status" in manifest.columns:
         manifest = manifest[manifest["status"] != "failed"]
+    manifest = manifest[manifest["split"].isin(splits)]
 
     texts = []
     for row in manifest.itertuples(index=False):
@@ -171,7 +176,12 @@ def main() -> int:
     extractor = load_extract_features_module()
     max_features = None if args.no_feature_limit else args.max_features
     mode = "none"
-    text, document_count = aggregate_documents(args.masked_root, mode)
+    feature_splits = ("train",)
+    text, document_count = aggregate_documents(
+        args.masked_root,
+        mode,
+        splits=feature_splits,
+    )
     extracted = extractor.extract_features(
         text,
         char_orders=args.char_ngram,
@@ -189,6 +199,7 @@ def main() -> int:
     documents = [{
         "mode": mode,
         "aggregated_document_count": document_count,
+        "source_splits": list(feature_splits),
         "features": extractor.prefix_feature_names(features, mode),
     }]
 
@@ -198,7 +209,7 @@ def main() -> int:
     ]
     result = {
         "dataset": str(args.masked_root),
-        "aggregation": "All texts in dataset/masked_dataset/none are concatenated into one document.",
+        "aggregation": "Training texts in dataset/masked_dataset/none are concatenated into one document.",
         "extraction_limits": {
             "min_count": args.min_count,
             "max_features": max_features,

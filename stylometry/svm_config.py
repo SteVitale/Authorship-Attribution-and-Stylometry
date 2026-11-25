@@ -36,32 +36,32 @@ SEED = 42
 FEATURE_CONFIGS = (
     {
         "name": "char_3gram_4000",
-        "groups": {"character_ngrams.3": 400},
+        "groups": {"character_ngrams.3": 4000},
     },
-    # {
-    #     "name": "char_4gram_4000",
-    #     "groups": {"character_ngrams.4": 4000},
-    # },
-    # {
-    #     "name": "char_5gram_4000",
-    #     "groups": {"character_ngrams.5": 4000},
-    # },
-    # {
-    #     "name": "function_words",
-    #     "groups": {"function_word_counts": None},
-    # },
-    # {
-    #     "name": "word_2gram_4000",
-    #     "groups": {"word_ngrams.2": 4000},
-    # },
-    # {
-    #     "name": "classic_combo",
-    #     "groups": {
-    #         "character_ngrams.3": 4000,
-    #         "function_word_counts": None,
-    #         "punctuation_counts": None,
-    #         "surface_statistics": None,
-    #         "lexical_statistics": None,
-    #     },
-    # },
+    {
+        "name": "char_4gram_4000",
+        "groups": {"character_ngrams.4": 4000},
+    },
+    {
+        "name": "char_5gram_4000",
+        "groups": {"character_ngrams.5": 4000},
+    },
+    {
+        "name": "function_words",
+        "groups": {"function_word_counts": None},
+    },
+    {
+        "name": "word_2gram_4000",
+        "groups": {"word_ngrams.2": 4000},
+    },
+    {
+        "name": "classic_combo",
+        "groups": {
+            "character_ngrams.3": 4000-210,
+            "function_word_counts": None,
+            "punctuation_counts": None,
+            "surface_statistics": None,
+            "lexical_statistics": None,
+        },
+    },
 )

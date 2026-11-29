@@ -8,6 +8,7 @@ import importlib.util
 from pathlib import Path
 import re
 import sys
+from threading import Event, Lock, Thread
 import time
 
 import pandas as pd
@@ -286,37 +287,60 @@ def main():
     )
     manifest_rows = []
 
-    for row in documents.itertuples(index=False):
-        book_id = normalize_book_id(row.id)
-        destination = (
-            args.output_dir
-            / safe_author_directory(row.author)
-            / row.genre
-            / f"{book_id}.txt"
-        )
-        destination.parent.mkdir(parents=True, exist_ok=True)
+    progress = {"completed": 0}
+    progress_lock = Lock()
+    stop_reporter = Event()
 
-        if destination.is_file() and destination.stat().st_size >= 500:
-            status, source_url, error = "present", "", ""
-        else:
-            source_url, error = download_book(session, book_id, destination)
-            status = "downloaded" if source_url else "failed"
-            if status == "failed":
-                print(f"[FAILED] {row.author} / {book_id}: {error}")
-            time.sleep(0.15)
+    def report_progress():
+        while not stop_reporter.wait(30):
+            with progress_lock:
+                completed = progress["completed"]
+            print(
+                f"[PROGRESS] {completed}/{len(documents)} libri elaborati.",
+                flush=True,
+            )
 
-        manifest_rows.append(
-            {
-                "author": row.author,
-                "genre": row.genre,
-                "gutenberg_id": book_id,
-                "title": row.title,
-                "local_path": str(destination.resolve()) if status != "failed" else "",
-                "source_url": source_url,
-                "status": status,
-                "error": error,
-            }
-        )
+    reporter = Thread(target=report_progress, daemon=True)
+    reporter.start()
+    try:
+        for row in documents.itertuples(index=False):
+            book_id = normalize_book_id(row.id)
+            destination = (
+                args.output_dir
+                / safe_author_directory(row.author)
+                / row.genre
+                / f"{book_id}.txt"
+            )
+            destination.parent.mkdir(parents=True, exist_ok=True)
+
+            if destination.is_file() and destination.stat().st_size >= 500:
+                status, source_url, error = "present", "", ""
+            else:
+                source_url, error = download_book(session, book_id, destination)
+                status = "downloaded" if source_url else "failed"
+                if status == "failed":
+                    print(f"[FAILED] {row.author} / {book_id}: {error}")
+                time.sleep(0.15)
+
+            manifest_rows.append(
+                {
+                    "author": row.author,
+                    "genre": row.genre,
+                    "gutenberg_id": book_id,
+                    "title": row.title,
+                    "local_path": str(destination.resolve())
+                    if status != "failed"
+                    else "",
+                    "source_url": source_url,
+                    "status": status,
+                    "error": error,
+                }
+            )
+            with progress_lock:
+                progress["completed"] += 1
+    finally:
+        stop_reporter.set()
+        reporter.join()
 
     manifest = pd.DataFrame(manifest_rows)
     manifest_path = args.output_dir / "dataset_manifest.csv"

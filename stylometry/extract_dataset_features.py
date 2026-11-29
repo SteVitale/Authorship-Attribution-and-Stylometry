@@ -30,14 +30,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--masked-root",
         type=Path,
-        default=REPO_ROOT / "dataset/masked_dataset",
+        default=REPO_ROOT / "dataset/stylometry_dataset_full_train",
         help="Root containing the none dataset",
     )
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
-        default=SCRIPT_DIR / "dataset_none_train_features.json",
+        default=SCRIPT_DIR / "dataset_full_train_none_features.json",
         help="JSON output for the training-only none-mode feature pool",
     )
     parser.add_argument("--char-ngram", nargs="+", type=int, default=[3, 4, 5])
@@ -209,7 +209,10 @@ def main() -> int:
     ]
     result = {
         "dataset": str(args.masked_root),
-        "aggregation": "Training texts in dataset/masked_dataset/none are concatenated into one document.",
+        "aggregation": (
+            "Training texts in dataset/stylometry_dataset_full_train/none "
+            "are concatenated into one document."
+        ),
         "extraction_limits": {
             "min_count": args.min_count,
             "max_features": max_features,

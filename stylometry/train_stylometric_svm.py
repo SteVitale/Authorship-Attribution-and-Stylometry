@@ -27,7 +27,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 import svm_config as config
 from bert.src.common.chunking import chunk_ids
-from bert.src.common.data import check_split_design, list_documents
+from bert.src.common.data import list_documents
 from bert.src.bert_frozen.frozen_svm import evaluate_svm
 from extract_features import PUNCTUATION, SENTENCE_RE, WORD_RE
 
@@ -45,6 +45,46 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--masked-root", type=Path, default=config.MASKED_ROOT)
     parser.add_argument("--output-dir", type=Path, default=config.OUTPUT_DIR)
     return parser.parse_args()
+
+
+def check_split_design(docs: pd.DataFrame) -> None:
+    """Validate the author-by-genre split used by this dataset."""
+    required = {"author", "genre", "split"}
+    missing = required - set(docs.columns)
+    if missing:
+        raise ValueError(f"Dataset is missing split columns: {sorted(missing)}")
+
+    expected_genres = {"drama", "fiction", "letters", "nonfiction", "poetry"}
+    genres_by_split = docs.groupby("split")["genre"].apply(set)
+    for split in ("train", "validation", "test"):
+        observed = genres_by_split.get(split, set())
+        if observed != expected_genres:
+            raise ValueError(
+                f"{split} must contain all five genres; found {sorted(observed)}"
+            )
+
+    split_count_by_pair = docs.groupby(["author", "genre"])["split"].nunique()
+    leaked_pairs = split_count_by_pair[split_count_by_pair > 1]
+    if not leaked_pairs.empty:
+        raise ValueError(
+            "Author-genre pairs occur in multiple splits: "
+            f"{list(leaked_pairs.index[:5])}"
+        )
+
+    authors_by_split = {
+        split: set(docs.loc[docs["split"] == split, "author"])
+        for split in ("train", "validation", "test")
+    }
+    if not (
+        authors_by_split["train"]
+        == authors_by_split["validation"]
+        == authors_by_split["test"]
+    ):
+        raise ValueError("Train, validation, and test must contain the same authors")
+
+    print(f"\n{len(docs)} documents, {docs.author.nunique()} authors")
+    print(pd.crosstab(docs.split, docs.genre))
+    print("Author-genre split validation passed; all five genres occur in every split.")
 
 
 def available_pool_groups(pool_features: dict) -> dict[str, dict[str, int | float]]:

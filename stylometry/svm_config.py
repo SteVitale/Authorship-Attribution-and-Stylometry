@@ -7,8 +7,8 @@ limits keep the most frequent pool entries; None keeps the entire group.
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MASKED_ROOT = REPO_ROOT / "dataset/masked_dataset"
-FEATURE_POOL = Path(__file__).resolve().parent / "dataset_none_train_features.json"
+MASKED_ROOT = REPO_ROOT / "dataset/stylometry_dataset_full_train"
+FEATURE_POOL = Path(__file__).resolve().parent / "dataset_full_train_none_features.json"
 OUTPUT_DIR = Path(__file__).resolve().parent / "svm_outputs"
 
 MODEL_NAME = "bert-base-cased"
@@ -38,30 +38,30 @@ FEATURE_CONFIGS = (
         "name": "char_3gram_4000",
         "groups": {"character_ngrams.3": 4000},
     },
-    {
-        "name": "char_4gram_4000",
-        "groups": {"character_ngrams.4": 4000},
-    },
-    {
-        "name": "char_5gram_4000",
-        "groups": {"character_ngrams.5": 4000},
-    },
-    {
-        "name": "function_words",
-        "groups": {"function_word_counts": None},
-    },
-    {
-        "name": "word_2gram_4000",
-        "groups": {"word_ngrams.2": 4000},
-    },
-    {
-        "name": "classic_combo",
-        "groups": {
-            "character_ngrams.3": 4000-210,
-            "function_word_counts": None,
-            "punctuation_counts": None,
-            "surface_statistics": None,
-            "lexical_statistics": None,
-        },
-    },
+    # {
+    #     "name": "char_4gram_4000",
+    #     "groups": {"character_ngrams.4": 4000},
+    # },
+    # {
+    #     "name": "char_5gram_4000",
+    #     "groups": {"character_ngrams.5": 4000},
+    # },
+    # {
+    #     "name": "function_words",
+    #     "groups": {"function_word_counts": None},
+    # },
+    # {
+    #     "name": "word_2gram_4000",
+    #     "groups": {"word_ngrams.2": 4000},
+    # },
+    # {
+    #     "name": "classic_combo",
+    #     "groups": {
+    #         "character_ngrams.3": 4000-210,
+    #         "function_word_counts": None,
+    #         "punctuation_counts": None,
+    #         "surface_statistics": None,
+    #         "lexical_statistics": None,
+    #     },
+    # },
 )

@@ -70,19 +70,20 @@ python stylometry/extract_features.py input.txt --char-ngram 2 3 4 --word-ngram 
 ```
 
 The script does not run spaCy or any other preprocessing. It reads the already
-processed files from `dataset/masked_dataset/none`, `ner`, or `content`.
+processed files from the configured dataset root's `none`, `ner`, or `content`
+directories.
 Pre-existing placeholders such as `[MASK]`, `[NOUN]` and `[VERB]` are retained
 as tokens and counted separately.
 
 ## Extract features for the whole dataset without masking
 
-The dataset script uses only `dataset/masked_dataset/none`, concatenates its
-training documents as one aggregate, and does not run NER or POS tagging. This
-keeps validation and test out of feature-vocabulary selection:
+The dataset script uses only the configured dataset root's `none` training
+documents as one aggregate, and does not run NER or POS tagging. This keeps
+validation and test out of feature-vocabulary selection:
 
 ```bash
 python stylometry/extract_dataset_features.py \
-  --output stylometry/dataset_none_train_features.json
+  --output stylometry/dataset_full_train_none_features.json
 ```
 
 For the full-dataset feature pool the defaults are `--min-count 2` and
@@ -94,7 +95,25 @@ to avoid overlap with function-word counts. Use `--max-features` or
 `--min-count` to adjust the pool. The previously generated
 `dataset_combined_features.json` and the earlier all-splits
 `dataset_none_features.json` are kept unchanged. The SVM configuration uses
-`dataset_none_train_features.json`.
+`dataset_full_train_none_features.json`.
+
+## Prepare the balanced stylometry dataset
+
+Build the unmasked dataset from the downloaded Gutenberg books before creating
+the feature pool:
+
+```bash
+python stylometry/15_build_balanced_author_genre_dataset.py
+```
+
+The builder uses the same fast `bert-base-cased` tokenizer and 510-token chunk
+rule as the stylometric trainer. By default, it writes all cleaned training
+text, without equalizing or truncating author training data, and creates the
+largest common per-author chunk quotas supported by the data for validation
+and test. Output is written under `dataset/stylometry_dataset_full_train/none/`
+and can be read directly by the feature extractor and trainer. The genre
+assignments and author set are fixed in the builder; the test split remains
+unused during feature-pool construction and model selection.
 
 ## Stylometric LinearSVC experiments
 

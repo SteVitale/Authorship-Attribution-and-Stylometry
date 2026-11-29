@@ -1,10 +1,6 @@
-"""Download books for authors selected by thresholds in authors_summary.csv.
+"""Download books for the 30 highest-token authors meeting genre thresholds.
 
-Examples (run from this script's directory):
-    python 14_download_filtered_authors.py --min-genre-count 2 --min-estimated-tokens 1000000
-    python 14_download_filtered_authors.py --min-genre-count 3
-
-When both thresholds are given, authors must meet both inclusive bounds.
+The input must be generated with ``13_author_genre_summary.py --estimate-tokens``.
 """
 
 import argparse
@@ -102,31 +98,79 @@ def download_book(session, doc_id, destination):
     return "", "; ".join(errors)
 
 
-def select_authors(summary, min_genre_count, min_estimated_tokens):
-    required = {"author", "genre_count", "estimated_tokens", *GENRES}
+def select_authors(
+    summary,
+    min_genre_count=3,
+    min_genres_above_token_threshold=3,
+    min_tokens_per_genre=20_000,
+    min_estimated_tokens=None,
+    top_n=30,
+):
+    estimated_genre_columns = [
+        f"estimated_tokens_{genre}" for genre in GENRES
+    ]
+    required = {
+        "author",
+        "genre_count",
+        "estimated_tokens",
+        *GENRES,
+        *estimated_genre_columns,
+    }
     missing = sorted(required - set(summary.columns))
     if missing:
         raise ValueError(
-            "Summary is missing required columns: " + ", ".join(missing)
+            "Summary is missing required columns: "
+            + ", ".join(missing)
+            + ". Regenerate it with 13_author_genre_summary.py --estimate-tokens."
         )
-    if summary["author"].isna().any() or summary["author"].duplicated().any():
+    if (
+        summary["author"].isna().any()
+        or summary["author"].astype(str).str.strip().eq("").any()
+        or summary["author"].duplicated().any()
+    ):
         raise ValueError("Summary must contain one non-empty row per author")
 
-    for column in ["genre_count", "estimated_tokens", *GENRES]:
+    numeric_columns = [
+        "genre_count",
+        "estimated_tokens",
+        *GENRES,
+        *estimated_genre_columns,
+    ]
+    summary = summary.copy()
+    for column in numeric_columns:
         summary[column] = pd.to_numeric(summary[column], errors="raise")
-        if summary[column].isna().any():
-            raise ValueError(f"Summary column {column!r} contains missing values")
+        if (
+            summary[column].isna().any()
+            or summary[column].isin([float("inf"), float("-inf")]).any()
+            or summary[column].lt(0).any()
+        ):
+            raise ValueError(
+                f"Summary column {column!r} must contain finite, non-negative values"
+            )
 
     actual_genre_count = summary[GENRES].gt(0).sum(axis=1)
     if not actual_genre_count.eq(summary["genre_count"]).all():
         raise ValueError("Summary genre_count does not match the per-genre columns")
+    total_genre_tokens = summary[estimated_genre_columns].sum(axis=1)
+    if not total_genre_tokens.eq(summary["estimated_tokens"]).all():
+        raise ValueError(
+            "Summary estimated_tokens does not match the per-genre token columns"
+        )
 
-    selected = summary
-    if min_genre_count is not None:
-        selected = selected[selected["genre_count"] >= min_genre_count]
+    qualifying_genres = summary[estimated_genre_columns].ge(
+        min_tokens_per_genre
+    ).sum(axis=1)
+    selected = summary[
+        summary["genre_count"].ge(min_genre_count)
+        & qualifying_genres.ge(min_genres_above_token_threshold)
+    ]
     if min_estimated_tokens is not None:
-        selected = selected[selected["estimated_tokens"] >= min_estimated_tokens]
-    return selected.copy()
+        selected = selected[selected["estimated_tokens"].ge(min_estimated_tokens)]
+    return selected.sort_values(
+        ["estimated_tokens", "author"],
+        ascending=[False, True],
+        kind="stable",
+    ).head(top_n).copy()
 
 
 def main():
@@ -135,7 +179,10 @@ def main():
         "--input",
         type=Path,
         default=SCRIPT_DIR / "analysis_out" / "authors_summary.csv",
-        help="Author summary CSV; must include estimated_tokens.",
+        help=(
+            "Author summary CSV generated with "
+            "13_author_genre_summary.py --estimate-tokens."
+        ),
     )
     parser.add_argument(
         "--metadata",
@@ -152,7 +199,26 @@ def main():
     parser.add_argument(
         "--min-genre-count",
         type=int,
-        help="Inclusive minimum genre_count for an author.",
+        default=3,
+        help="Minimum number of genres represented (default: 3).",
+    )
+    parser.add_argument(
+        "--min-genres-above-token-threshold",
+        type=int,
+        default=3,
+        help="Minimum genres that must meet --min-tokens-per-genre (default: 3).",
+    )
+    parser.add_argument(
+        "--min-tokens-per-genre",
+        type=int,
+        default=20_000,
+        help="Minimum estimated tokens in each qualifying genre (default: 20000).",
+    )
+    parser.add_argument(
+        "--top-n",
+        type=int,
+        default=30,
+        help="Download only the top N qualifying authors by total estimated tokens (default: 30).",
     )
     parser.add_argument(
         "--min-estimated-tokens",
@@ -161,10 +227,18 @@ def main():
     )
     args = parser.parse_args()
 
-    if args.min_genre_count is None and args.min_estimated_tokens is None:
-        parser.error("provide at least one threshold option")
-    if args.min_genre_count is not None and args.min_genre_count < 0:
+    if args.min_genre_count < 0:
         parser.error("--min-genre-count must be non-negative")
+    if args.min_genres_above_token_threshold < 0:
+        parser.error("--min-genres-above-token-threshold must be non-negative")
+    if args.min_genres_above_token_threshold > len(GENRES):
+        parser.error(
+            f"--min-genres-above-token-threshold cannot exceed {len(GENRES)}"
+        )
+    if args.min_tokens_per_genre < 0:
+        parser.error("--min-tokens-per-genre must be non-negative")
+    if args.top_n < 1:
+        parser.error("--top-n must be at least 1")
     if args.min_estimated_tokens is not None and args.min_estimated_tokens < 0:
         parser.error("--min-estimated-tokens must be non-negative")
     if not args.input.is_file():
@@ -172,7 +246,12 @@ def main():
 
     summary = pd.read_csv(args.input)
     selected = select_authors(
-        summary, args.min_genre_count, args.min_estimated_tokens
+        summary,
+        min_genre_count=args.min_genre_count,
+        min_genres_above_token_threshold=args.min_genres_above_token_threshold,
+        min_tokens_per_genre=args.min_tokens_per_genre,
+        min_estimated_tokens=args.min_estimated_tokens,
+        top_n=args.top_n,
     )
     if selected.empty:
         parser.error("No authors meet the requested thresholds")

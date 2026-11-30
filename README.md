@@ -29,8 +29,12 @@ Authorship-Attribution-and-Stylometry/
 │       ├── create_original_dataset.py
 │       └── make_masked_dataset.py
 │
+├── docs/                           # Documentation notes and reference papers
+│
 ├── encoder_bert_embedding/         # Neural representations (Frozen BERT & LoRA-adapted BertAA)
 │   ├── frozen_cache/               # Cached layer-wise [CLS] and mean-pooled embeddings (.npz)
+│   ├── frozen_outputs/              # Outputs from frozen-bert pipeline
+│   ├── lora_outputs/                # Outputs from BertAA pipeline
 │   └── src/
 │       ├── common/                 # Tokenization, 510-token chunking, data loaders, and reporting
 │       ├── bert_frozen/            # Frozen bert-base-cased extraction and LinearSVC evaluation
@@ -48,10 +52,17 @@ Authorship-Attribution-and-Stylometry/
 │   │   └── basic_stats.py          # Surface structural statistics
 │   └── outputs/                    # Grid-search logs (*_results.csv), test metrics (*_test.csv), and predictions
 │
-├── docs/                           # Literature notes and reference papers
+├── .gitignore                      # Accurately ignoring every heavy file from the dataset or from results
 ├── requirements.txt                # Python dependencies
 └── LICENSE
 ```
+---
+## Documentation
+
+Detailed documentation for each pipeline is available in [`docs/`](docs/):
+
+- [`docs/README_neural.md`](docs/README_neural.md): neural encoders (Frozen BERT and BertAA/LoRA): data and chunking layer, embedding cache, model selection, evaluation, CLI and outputs.
+- [`docs/README_stylometry.md`](docs/README_stylometry.md): classical stylometric models: shared pipeline, feature families, CLI and outputs.
 
 ---
 

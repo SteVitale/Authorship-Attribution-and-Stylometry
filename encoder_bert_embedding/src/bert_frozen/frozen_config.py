@@ -54,34 +54,16 @@ class Config:
         "MASK": "mask", "NOUN": "noun", "PROPN": "name", 
         "VERB": "verb", "ADJ": "quality", "ADV": "manner", "NUM": "number"})
 
-    # --- Hyperparameters explored by `python run.py search` (TR -> VL) --------
-    # grid: dict = field(default_factory=lambda: {
-    #     # BERT-level: each (mask_mode, chunk_size) is one encoder run (cached);
-    #     # one run produces every pooling and every layer group
-    #     "mask_mode": ["none", "ner", "content"],  # which pre-masked dataset is read
-    #     "chunk_size": [256, 510],           # tokens per chunk (max 510 for BERT)
-    #     "pooling": ["mean", "cls"],         # mean of the text tokens | embedding of the [CLS] token
-    #     "layer_group": ["last", "middle"],  # which BERT layers are averaged (see layer_groups)
-    #     # NumPy-level (no encoder cost)
-    #     "center": [False, True],            # subtract the mean embedding of each genre
-    #     "scale_by_genre": [False, True],    # also divide by the per-genre std (needs center=True)
-    #     # Classifier-level
-    #     "l2_normalize": [False],      # unit-norm vectors before the SVM (angle only)
-    #     "C": [0.01, 0.1, 1],                # SVM soft-margin parameter
-    # })
-
-
     grid: dict = field(default_factory=lambda: {
-
         # DATASET
         "mask_mode": ["none", "ner", "content"], 
 
-        # Encoder BERT (6 combinazioni totali invece di 24)
+        # Encoder BERT 
         "chunk_size": [510],
         "pooling": ["mean"],
         "layer_group": ["middle", "last"],
 
-        # Testa SVM (198 fit totali invece di 2.304)
+        # Testa SVM 
         "center": [False, True],
         "scale_by_genre": [False, True],
         "l2_normalize": [False],

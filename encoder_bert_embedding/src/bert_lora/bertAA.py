@@ -8,6 +8,7 @@ Same protocol, metrics and outputs as the frozen model (`bert_frozen`), so that 
     frozen_svm.evaluate_svm (plain accuracy, macro-F1 over the authors present in the true labels);
   * ranking = (doc_macro_f1, doc_acc, chunk_acc) on VL, like the frozen model;
   * reports (results, confusion, predictions, McNemar vs baseline) = common.reporting, same files as frozen.
+  
 What differs ON PURPOSE: LoRA trains the encoder on (1 - svm_ratio) of the training books and the SVM head
 is fitted on the other books (svm_ratio). VL also drives LoRA's early stopping, so VL numbers are optimistic:
 compare the models on the TEST set.

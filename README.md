@@ -1,8 +1,8 @@
 # Cross-Genre Authorship Attribution and Stylometry
 
-A comparative study on **zero-shot cross-genre authorship attribution** across $10$ Victorian-era English authors (1830–1930) from Project Gutenberg. The repository benchmarks two distinct representation paradigms under a unified chunking, normalization, and linear SVM evaluation protocol:
+A comparative study on **zero-shot cross-genre authorship attribution** across 10 Victorian-era English authors (1830–1930) from Project Gutenberg. The repository benchmarks two distinct representation paradigms under a unified chunking, normalization, and linear SVM evaluation protocol:
 
-1. **Classical Stylometric Representations (`encoder_stylometry_feature/`):** Hand-crafted lexical, syntactic, and subword statistics—including character $n$-grams ($n \in \{2, 3, 4, 5\}$), word bigrams, function words, punctuation distributions, and surface lexical metrics—capped at $D = 768$ dimensions for direct capacity parity with Transformer embeddings.
+1. **Classical Stylometric Representations (`encoder_stylometry_feature/`):** Hand-crafted lexical, syntactic, and subword statistics—including character $n$-grams ($n \in \{2, 3, 4, 5\}$), word bigrams, function words, punctuation distributions, and surface lexical metrics, capped at $D = 768$ dimensions for direct capacity parity with Transformer embeddings.
 2. **Neural Transformer Representations (`encoder_bert_embedding/`):** Contextualized chunk embeddings extracted from `bert-base-cased` via hierarchical layer-and-token pooling, evaluated both in a **Frozen BERT** regime and with parameter-efficient **LoRA fine-tuning (BertAA)**.
 
 Both families are tested across three progressive content-masking regimes (`none`, `ner`, `content`) and evaluated with and without **unsupervised per-genre geometric normalization** (centering and standard scaling) to mitigate cross-genre domain shift between training (*fiction*, *drama*, *letters*), validation (*poetry*), and test (*non-fiction*) splits.

@@ -4,11 +4,6 @@ The three remaining genres form the Training pool. Authors must meet the
 minimums for Test, Validation, and the combined Training pool. Each split gets
 its own quota: the minimum number of available documents per selected author.
 
-Chunk-aware mode measures candidate Gutenberg texts for authors from a selected
-cohort source, caches them, and ranks assignments by balanced Training chunks,
-then combined Test and Validation chunks. Use --max-authors to cap the cohort.
-
-
 Used Command:
 
 python create_original_dataset.py --chunk-words 1000 --max-authors 20 --min-authors 10 \

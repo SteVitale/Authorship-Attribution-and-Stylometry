@@ -51,7 +51,8 @@ class Config:
     # `content` are treated identically; each word must be a single token of the encoder's vocabulary
     # (checked at start-up). "MASK": None would use the encoder's special mask token instead.
     placeholder_words: dict = field(default_factory=lambda: {
-        "MASK": "mask", "NOUN": "noun", "PROPN": "name", "VERB": "verb", "ADJ": "quality", "ADV": "manner", "NUM": "number"})
+        "MASK": "mask", "NOUN": "noun", "PROPN": "name", 
+        "VERB": "verb", "ADJ": "quality", "ADV": "manner", "NUM": "number"})
 
     # --- Hyperparameters explored by `python run.py search` (TR -> VL) --------
     # grid: dict = field(default_factory=lambda: {

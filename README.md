@@ -1,6 +1,8 @@
-# Cross-Genre Authorship Attribution and Stylometry - HTL Group 12
+# Cross-Genre Authorship Attribution and Stylometry
 
-<br>
+<h3 align="center">HTL Group 12</h3>
+
+
 
 <table align="center">
   <tr>

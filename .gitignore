@@ -11,7 +11,11 @@ env/
 *.txt
 *.csv
 
-dataset/
+#dataset/
+
+masked_dataset
+original_dataset
+
 *.pt 
 *.pkl
 *.json

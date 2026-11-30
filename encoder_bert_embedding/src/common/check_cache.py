@@ -25,7 +25,7 @@ def _diff_meta(stored_raw: str, expected_raw: str) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verifica integrità e completezza di frozen_cache.")
+    parser = argparse.ArgumentParser(description="Verify integrity and completeness of frozen_cache.")
     parser.add_argument("--masked-root", default=str(REPO_ROOT / "dataset/masked_dataset"))
     parser.add_argument("--cache-dir", default=str(BERT_DIR / "frozen_cache"))
     args = parser.parse_args()
@@ -33,10 +33,10 @@ def main() -> None:
     config = load_config(masked_root=args.masked_root, cache_dir=args.cache_dir)
     cache_dir = Path(config.cache_dir)
     if not cache_dir.exists():
-        print(f"ERRORE: la cartella cache '{cache_dir}' non esiste.")
+        print(f"ERROR: the cache directory '{cache_dir}' does not exist.")
         sys.exit(1)
 
-    print("=== 1. Caricamento configurazione e verifica dataset ===")
+    print("=== 1. Loading configuration and verifying dataset ===")
     data = load_data(config)
     model = FrozenBert(data, config)
 
@@ -49,9 +49,9 @@ def main() -> None:
     print(f"\nGrid mask_mode   : {modes}")
     print(f"Grid chunk_size  : {chunk_sizes}")
     print(f"Grid pooling     : {poolings}")
-    print(f"Grid layer_group : {grid_lgs} (salvati in ogni .npz: {expected_lgs})")
+    print(f"Grid layer_group : {grid_lgs} (saved in every .npz: {expected_lgs})")
 
-    print("\n=== 2. Calcolo ground-truth chunk e metadati dal dataset ===")
+    print("\n=== 2. Computing ground-truth chunks and metadata from the dataset ===")
     expected_chunks = {}
     for mode, cs in itertools.product(modes, chunk_sizes):
         docs = data[mode]
@@ -66,7 +66,7 @@ def main() -> None:
     expected_paths = set()
     all_ok = True
 
-    print("\n=== 3. Controllo file metadati chunk (*__meta.npz) ===")
+    print("\n=== 3. Checking chunk metadata files (*__meta.npz) ===")
     meta_rows = []
     for mode, cs in itertools.product(modes, chunk_sizes):
         path = model._meta_cache_path(mode, cs)
@@ -83,7 +83,7 @@ def main() -> None:
                 "status": "MISSING",
                 "n_chunks": f"expected {n_expected}",
                 "size_kb": 0.0,
-                "note": "File metadati non trovato su disco",
+                "note": "Metadata file not found on disk",
             })
             continue
 
@@ -97,7 +97,7 @@ def main() -> None:
                 expected_header = model._expected_chunk_meta_header(mode, cs)
                 if "__meta__" not in npz.files:
                     status = "INVALID"
-                    notes.append("__meta__ assente")
+                    notes.append("__meta__ missing")
                 else:
                     stored_header = str(npz["__meta__"].item())
                     if stored_header != expected_header:
@@ -107,7 +107,7 @@ def main() -> None:
                 for key in ("chunk_doc", "genre"):
                     if key not in npz.files:
                         status = "INVALID"
-                        notes.append(f"chiave mancante: {key}")
+                        notes.append(f"missing key: {key}")
                         continue
                     arr = npz[key]
                     if arr.ndim != 1 or len(arr) != n_expected:
@@ -115,7 +115,7 @@ def main() -> None:
                         notes.append(f"{key} len={len(arr)} != {n_expected}")
                     elif not np.array_equal(arr, gt[key]):
                         status = "STALE"
-                        notes.append(f"{key} non combacia con i documenti attuali")
+                        notes.append(f"{key} does not match current documents")
 
                 if "chunk_doc" in npz.files:
                     n_found = len(npz["chunk_doc"])
@@ -139,7 +139,7 @@ def main() -> None:
 
     print(pd.DataFrame(meta_rows).to_string(index=False))
 
-    print("\n=== 4. Controllo file embedding (*.npz: middle + last) ===")
+    print("\n=== 4. Checking embedding files (*.npz: middle + last) ===")
     emb_rows = []
     for mode, cs, pooling in itertools.product(modes, chunk_sizes, poolings):
         path = model._cache_path(mode, cs, pooling)
@@ -158,7 +158,7 @@ def main() -> None:
                 "shape": f"expected ({n_expected}, ?)",
                 "dtype": "-",
                 "size_mb": 0.0,
-                "note": "File non trovato su disco",
+                "note": "File not found on disk",
             })
             continue
 
@@ -171,7 +171,7 @@ def main() -> None:
                 expected_meta = model._expected_cache_meta(mode, cs, pooling)
                 if "__meta__" not in npz.files:
                     status = "INVALID"
-                    notes.append("__meta__ assente")
+                    notes.append("__meta__ missing")
                 else:
                     stored_meta = str(npz["__meta__"].item())
                     if stored_meta != expected_meta:
@@ -181,7 +181,7 @@ def main() -> None:
                 missing_lgs = [lg for lg in expected_lgs if lg not in npz.files]
                 if missing_lgs:
                     status = "INVALID"
-                    notes.append(f"layer mancanti: {missing_lgs}")
+                    notes.append(f"missing layers: {missing_lgs}")
 
                 shapes, dtypes = [], []
                 for lg in expected_lgs:
@@ -193,7 +193,7 @@ def main() -> None:
 
                     if mat.ndim != 2 or mat.shape[0] != n_expected:
                         status = "INVALID"
-                        notes.append(f"{lg} righe={mat.shape[0]} != {n_expected}")
+                        notes.append(f"{lg} rows={mat.shape[0]} != {n_expected}")
                     if mat.dtype != np.float32:
                         status = "INVALID"
                         notes.append(f"{lg} dtype={mat.dtype} != float32")
@@ -203,7 +203,7 @@ def main() -> None:
                     zero_rows = int((np.abs(mat).sum(axis=1) == 0).sum())
                     if zero_rows > 0:
                         status = "INVALID"
-                        notes.append(f"{lg} ha {zero_rows} righe tutte a zero")
+                        notes.append(f"{lg} has {zero_rows} all-zero rows")
 
                 layers_str = ",".join(k for k in npz.files if k != "__meta__")
                 shape_str = " | ".join(shapes) if shapes else "-"
@@ -239,19 +239,19 @@ def main() -> None:
     total_expected = len(meta_rows) + len(emb_rows)
     total_valid = sum(r["status"] == "OK" for r in meta_rows) + sum(r["status"] == "OK" for r in emb_rows)
     total_gb = (sum(r["size_kb"] for r in meta_rows) / 1024 + sum(r["size_mb"] for r in emb_rows)) / 1024
-    print(f"\nFile attesi: {total_expected} (6 meta + 12 embedding) | Validi (OK): {total_valid} | Spazio totale: {total_gb:.2f} GB")
+    print(f"\nExpected files: {total_expected} (6 meta + 12 embedding) | Valid (OK): {total_valid} | Total size: {total_gb:.2f} GB")
 
     if tmp_files:
         all_ok = False
-        print(f"ATTENZIONE: trovati file temporanei incompleti: {tmp_files}")
+        print(f"WARNING: found incomplete temporary files: {tmp_files}")
     if extra_files:
-        print(f"NOTA: trovati {len(extra_files)} file .npz extra non richiesti dalla grid attuale: {extra_files}")
+        print(f"NOTE: found {len(extra_files)} extra .npz files not required by the current grid: {extra_files}")
 
     if not all_ok:
-        print("\nESITO: ALCUNE CACHE MANCANO O NON SONO VALIDE.")
+        print("\nRESULT: SOME CACHES ARE MISSING OR INVALID.")
         sys.exit(1)
 
-    print("\nESITO: TUTTE LE 18 CACHE SONO PRESENTI, ALLINEATE E VALIDE AL 100%.")
+    print("\nRESULT: ALL 18 CACHES ARE PRESENT, ALIGNED AND 100% VALID.")
 
 
 if __name__ == "__main__":

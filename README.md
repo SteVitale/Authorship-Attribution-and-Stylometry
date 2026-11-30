@@ -65,8 +65,7 @@ python3 -m venv .venv
 
 # 2. Activate it (Linux / macOS / WSL2)
 source .venv/bin/activate
-# On Windows (PowerShell):
-# .venv\Scripts\Activate.ps1
+# On Windows (PowerShell): .venv\Scripts\Activate.ps1
 
 # 3. Upgrade pip and install project dependencies
 pip install --upgrade pip
@@ -84,8 +83,8 @@ python -m spacy download en_core_web_sm
 If starting from raw Gutenberg files, generate the split dataset and the three masking conditions (`none`, `ner`, `content`):
 
 ```bash
-python dataset/scripts/create_original_dataset.py
-python dataset/scripts/make_masked_dataset.py
+python dataset/scripts/create_original_dataset.py   # download all needed books ~ 1 hour
+python dataset/scripts/make_masked_dataset.py       # SpaCY masking ~ 5 hours
 ```
 
 ### 2. Classical Stylometric Baselines
@@ -109,5 +108,12 @@ python encoder_stylometry_feature/src/basic_stats.py --n-jobs 4
 Run the neural pipeline from `encoder_bert_embedding/src/` to extract/load cached embeddings or run LoRA fine-tuning:
 
 ```bash
-python encoder_bert_embedding/src/run.py --model bert
+# Frozen Part
+python encoder_bert_embedding/src/run.py --model frozen --cache-only 
+python encoder_bert_embedding/src/run.py --model frozen --selection
+python encoder_bert_embedding/src/run.py --model frozen --assessment
+
+# Un-Frozen Part
+python encoder_bert_embedding/src/run.py --model lora --svm-ratio 0.3 --seed 41 42 43 --selection 
+python encoder_bert_embedding/src/run.py --model lora --svm-ratio 0.3 --seed 41 42 43 --assessment 
 ```

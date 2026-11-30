@@ -8,7 +8,7 @@ env/
 *.pt
 *.pkl
 .pytest_cache/
-*.txt
+#*.txt
 *.csv
 
 #dataset/

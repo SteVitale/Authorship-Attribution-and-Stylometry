@@ -13,9 +13,12 @@ env/
 
 #dataset/
 
-masked_dataset
-original_dataset
+#masked_dataset
+#original_dataset
 
+test
+train
+validation
 *.pt 
 *.pkl
 *.json

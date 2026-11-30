@@ -15,15 +15,15 @@ import pandas as pd
 import torch
 from transformers import AutoModel
 
-from bert.src.common.bert_interface import BertModel
-from bert.src.common.chunking import chunk_documents
-from bert.src.common.data import check_consistency, check_split_design, read_documents
-from bert.src.common.reporting import confusion_df as _confusion_df, mcnemar_exact as _mcnemar_exact
-from bert.src.common.splits import split_books
-from bert.src.common.tokenization import PlaceholderTokenizer
-from bert.src.bert_frozen.frozen_config import FEATURE_KEYS, PARAM_KEYS, POOLINGS, Config
-from bert.src.bert_frozen.frozen_svm import build_features, run_task
-from bert.src.bert_frozen.frozen_svm import evaluate_svm as _evaluate_svm  # SVM helpers live in a light module (see its docstring)
+from encoder_bert_embedding.src.common.bert_interface import BertModel
+from encoder_bert_embedding.src.common.chunking import chunk_documents
+from encoder_bert_embedding.src.common.data import check_consistency, check_split_design, read_documents
+from encoder_bert_embedding.src.common.reporting import confusion_df as _confusion_df, mcnemar_exact as _mcnemar_exact
+from encoder_bert_embedding.src.common.splits import split_books
+from encoder_bert_embedding.src.common.tokenization import PlaceholderTokenizer
+from encoder_bert_embedding.src.bert_frozen.frozen_config import FEATURE_KEYS, PARAM_KEYS, POOLINGS, Config
+from encoder_bert_embedding.src.bert_frozen.frozen_svm import build_features, run_task
+from encoder_bert_embedding.src.bert_frozen.frozen_svm import evaluate_svm as _evaluate_svm  # SVM helpers live in a light module (see its docstring)
 
 BOOL_KEYS = ("center", "scale_by_genre", "l2_normalize")
 RANK_KEYS = ["doc_macro_f1", "doc_acc", "chunk_acc"]

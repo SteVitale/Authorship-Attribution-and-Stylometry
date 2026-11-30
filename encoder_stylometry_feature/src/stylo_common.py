@@ -35,9 +35,9 @@ _STYLO_DIR = Path(__file__).resolve().parents[1]          # .../stylometry
 _REPO_ROOT = _STYLO_DIR.parent
 #sys.path.insert(0, str(_REPO_ROOT / "bert" / "src"))       # reuse the data layer and the metrics of the BERT code
 sys.path.insert(0, str(_REPO_ROOT))
-from bert.src.common.data import MASK_MODES, check_consistency, check_split_design, read_documents  # noqa: E402
-from bert.src.common.tokenization import MODE_TAGS, PLACEHOLDER_RE, PLACEHOLDER_TAGS  # noqa: E402
-from bert.src.bert_frozen.frozen_svm import evaluate_svm  # noqa: E402
+from encoder_bert_embedding.src.common.data import MASK_MODES, check_consistency, check_split_design, read_documents  # noqa: E402
+from encoder_bert_embedding.src.common.tokenization import MODE_TAGS, PLACEHOLDER_RE, PLACEHOLDER_TAGS  # noqa: E402
+from encoder_bert_embedding.src.bert_frozen.frozen_svm import evaluate_svm  # noqa: E402
 
 C_VALUES = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0, 3.0, 10.0)
 COUNT_TYPES = ("count", "tfidf")

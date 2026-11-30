@@ -8,5 +8,6 @@
 
 5. Gestione dei README
  - nella root mettere README.md con abstract del report, tree delle cartelle, e dove trovare cosa
+    - Fatto, ma da leggere e controllare
  - in ogni cartella dataset / encoder_* mettere un readme piu specifico sulla pipeline del codice
 

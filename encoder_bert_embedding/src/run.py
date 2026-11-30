@@ -62,7 +62,7 @@ def main() -> None:
     if args.frozen_svm_ratio is not None and args.refit_on_val:
         parser.error("--frozen-svm-ratio and --refit-on-val cannot be combined")
 
-    from bert.src.bert_frozen.frozen_bert import FrozenBert, load_config as load_frozen_config, load_data
+    from encoder_bert_embedding.src.bert_frozen.frozen_bert import FrozenBert, load_config as load_frozen_config, load_data
 
     seeds = args.seeds or [None]
     base_cfg = load_frozen_config()
@@ -72,8 +72,8 @@ def main() -> None:
     for seed in seeds:
         overrides = {} if seed is None else {"seed": int(seed)}
         if args.model == "lora":
-            from bert.src.bert_lora.bertAA import BertAA
-            from bert.src.bert_lora.config import load_config as load_lora_config
+            from encoder_bert_embedding.src.bert_lora.bertAA import BertAA
+            from encoder_bert_embedding.src.bert_lora.config import load_config as load_lora_config
 
             base_out = Path(base_cfg.output_dir).with_name("lora_outputs")
             out = base_out if seed is None else base_out / f"seed_{seed}"

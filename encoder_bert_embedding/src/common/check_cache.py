@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from bert.src.bert_frozen.frozen_bert import FrozenBert, load_config, load_data
+from encoder_bert_embedding.src.bert_frozen.frozen_bert import FrozenBert, load_config, load_data
 
 BERT_DIR = Path(__file__).resolve().parents[2]   # .../bert
 REPO_ROOT = BERT_DIR.parent                      # .../Authorship-Attribution-and-Stylometry

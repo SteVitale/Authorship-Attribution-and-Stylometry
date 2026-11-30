@@ -1,4 +1,41 @@
-# Cross-Genre Authorship Attribution and Stylometry
+# Cross-Genre Authorship Attribution and Stylometry - HTL Group 12
+
+<br>
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <strong>Matthew Bernardi</strong><br>
+      <a href="mailto:m.bernardi18@studenti.unipi.it">
+        m.bernardi18@studenti.unipi.it
+      </a>
+    </td>
+    <td align="center" width="50%">
+      <strong>Matteo Chiaramonte</strong><br>
+      <a href="mailto:m.chiaramonte@studenti.unipi.it">
+        m.chiaramonte@studenti.unipi.it
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Alessio Iacullo</strong><br>
+      <a href="mailto:a.iacullo@studenti.unipi.it">
+        a.iacullo@studenti.unipi.it
+      </a>
+    </td>
+    <td align="center" width="50%">
+      <strong>Stefano Vitale</strong><br>
+      <a href="mailto:s.vitale11@studenti.unipi.it">
+        s.vitale11@studenti.unipi.it
+      </a>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+---
 
 A comparative study on **zero-shot cross-genre authorship attribution** across 10 Victorian-era English authors (1830–1930) from Project Gutenberg. The repository benchmarks two distinct representation paradigms under a unified chunking, normalization, and linear SVM evaluation protocol:
 

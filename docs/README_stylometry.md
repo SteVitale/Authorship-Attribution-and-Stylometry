@@ -39,7 +39,11 @@ select best (count_type, C) per condition (mask_mode, normalize, seed)  -> fit o
 
 ### Chunks
 
-`chunk_texts` cuts each document into non-overlapping windows of `chunk_size` (default 510) tokens, where a token is a word (internal apostrophes kept), a number, a punctuation mark or a placeholder (`TOKEN_RE`). The tail rule is the same as `common/chunking.py`: a final piece shorter than half a chunk is dropped unless it is the only chunk. Each chunk keeps the **original text** (spacing, case, placeholders untouched). `build_chunks` raises if the placeholders found do not match the `mask_mode` (wrong dataset folder).
+To allow a fair comparison between models, we split the documents in the same way
+as BERT models: we first take the training, validation and testing datasets, and, before performing
+any operation, we tokenize each document (book), then create chunks of `N = 510` tokens for each
+tokenized book, and at the end, each chunk is de-tokenized in order to capture the correct features.
+Doing so, the datasets are splitted in the same way for both the neural and stylometric model.
 
 ### Features
 

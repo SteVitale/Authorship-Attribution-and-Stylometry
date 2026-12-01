@@ -30,7 +30,7 @@ RANK_KEYS = ["doc_macro_f1", "doc_acc", "chunk_acc"]
 
 
 # --------------------------------------------------------------------------
-# Evaluation helpers (`_evaluate_svm` is in frozen_svm.py so that worker processes can import it cheaply)
+# Evaluation helpers
 # --------------------------------------------------------------------------
 def _available_ram_gb() -> float:
     """RAM the OS says is still free (inside WSL: the limit set in .wslconfig). Conservative fallback if unknown."""

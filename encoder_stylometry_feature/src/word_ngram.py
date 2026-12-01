@@ -26,7 +26,7 @@ def word_tokens(text: str) -> list[str]:
 
 def make_vectorizer(mask_mode: str, cfg: StyloConfig) -> CountVectorizer:
     return CountVectorizer(tokenizer=word_tokens, token_pattern=None, lowercase=False, ngram_range=(2, 2),
-                           min_df=5, max_features=cfg.max_features, dtype="float32")
+                           max_features=cfg.max_features, dtype="float32", min_df=50)
 
 
 SPEC = ModelSpec(name="word_bigram", make_vectorizer=make_vectorizer,

@@ -167,3 +167,17 @@ python encoder_bert_embedding/src/run.py --model frozen --assessment
 python encoder_bert_embedding/src/run.py --model lora --svm-ratio 0.3 --seed 41 42 43 --selection 
 python encoder_bert_embedding/src/run.py --model lora --svm-ratio 0.3 --seed 41 42 43 --assessment 
 ```
+### 4. Main Results 
+
+| Model | Family | Best Val Config | Val F1 | Test Acc | Test F1 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Frozen100** | Neural | `ner, middle, center` | **0.758** | **97.2%** | 0.951 |
+| **char_3gram** | Stylo | `none, tfidf, norm` | 0.722 | 87.5% | 0.830 |
+| **char_4gram** | Stylo | `none, tfidf, no-norm` | 0.710 | **97.2%** | **0.968** |
+| **char_5gram** | Stylo | `ner, tfidf, no-norm` | 0.621 | 90.3% | 0.849 |
+| **BertAA (LoRA)** | Neural | `ner, last, center+scale` | 0.608 | 69.4% | 0.501 |
+| **function_words** | Stylo | `ner, tfidf, norm` | 0.593 | 86.1% | 0.833 |
+| **Frozen30** | Neural | `ner, last, no-norm` | 0.564 | 79.2% | 0.707 |
+| *Coarse baselines (3)\** | *Stylo* | *best val per family* | *0.146–0.318* | *11.1%–51.4%* | *0.058–0.421* |
+
+*\*Coarse baselines: `punctuation` (51.4%), `basic_stats` (27.8%), and `lexical_stats` (11.1% test acc). Ranked by Validation Macro-F1.*
